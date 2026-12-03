@@ -25,7 +25,9 @@ TARGETS = {
 
 def claim_checks(raw: dict[str, Any], out: dict[str, Any]) -> list[tuple[str, bool]]:
     """Every qualitative statement in the memo/README, as a testable condition."""
-    vab, upl = out["viewer_ab_results"], out["uplift_results"]
+    vab, upl, nov = out["viewer_ab_results"], out["uplift_results"], out["novelty_results"]
+    pa = out["power_analysis"]
+    true_ss = raw["true_ss"]
     seg = "segment_guardrails.rows[guardrail={},device={}].{}"
     gr = "guardrails.rows[guardrail={}].status"
     return [
@@ -34,9 +36,12 @@ def claim_checks(raw: dict[str, Any], out: dict[str, Any]) -> list[tuple[str, bo
             "primary lift CI clears the minimum practical lift",
             raw["lift_lo"] > raw["min_practical"],
         ),
-        ("launch-population τ∞ > break-even at every λ", raw["lp_tau_min"] > raw["lp_break_even"]),
+        (
+            "mobile (full launch) τ∞ > mobile break-even at every λ",
+            raw["lp_tau_min"] > raw["lp_break_even"],
+        ),
         ("pooled τ∞ > break-even at every λ", raw["tau_min"] > raw["break_even"]),
-        ("launch-population τ∞ CIs reach below zero (wide)", raw["lp_ci_low_min"] < 0),
+        ("mobile τ∞ CIs reach below zero (wide)", raw["lp_ci_low_min"] < 0),
         ("naive lift overstates true steady state", raw["overstate_rel"] > 0),
         ("naive lift exceeds τ∞ at every λ ('upper bound')", raw["naive"] > raw["tau_max"]),
         ("CTV τ∞ range straddles zero", raw["ctv_tau_min"] < 0 < raw["ctv_tau_max"]),
@@ -64,6 +69,41 @@ def claim_checks(raw: dict[str, Any], out: dict[str, Any]) -> list[tuple[str, bo
             == "inconclusive",
         ),
         ("mobile lift CI above zero", raw["mobile_lift_lo"] > 0),
+        (
+            "all mobile guardrails pass",
+            all(
+                r["status"] == "pass"
+                for r in vab["segment_guardrails"]["rows"]
+                if r["device"] == "mobile"
+            ),
+        ),
+        ("desktop point estimate below its break-even", raw["desk_lift"] < raw["desk_be"]),
+        (
+            "desktop skip rate and watch time pass",
+            resolve(vab, seg.format("skip_rate", "desktop", "status")) == "pass"
+            and resolve(vab, seg.format("organic_watch_minutes", "desktop", "status")) == "pass",
+        ),
+        ("desktop gate share meets the MDE target", pa["segment_gate"]["chosen_meets_target"]),
+        (
+            "a 20% desktop holdout would miss the target (so the chosen share is the smallest)",
+            raw["gate_mde_20"] > raw["min_practical"] and raw["gate_share"] > 0.2,
+        ),
+        (
+            "mobile holdout MDE below the estimated mobile τ∞ range ('ample')",
+            raw["holdout_mde"] < raw["lp_tau_min"],
+        ),
+        (
+            "true steady state inside every λ-grid CI (pooled)",
+            all(
+                r["tau_inf_ci_low"] <= true_ss <= r["tau_inf_ci_high"]
+                for r in nov["overall"]["lambda_sensitivity"]
+            ),
+        ),
+        ("week-4 estimate came in high vs its truth", raw["wk4_z"] > 1.5),
+        (
+            "CUPED cuts conversion variance < 1% (test sized without it)",
+            raw["cuped_vr_conv"] < 0.01 and pa["power_analysis"]["cuped_sample_size_saving"] < 0.01,
+        ),
         ("mobile benefits most (CI above desktop's)", raw["mobile_lift_lo"] > raw["desk_lift_hi"]),
         ("desktop lift CI includes zero", raw["desk_lift_lo"] < 0 < raw["desk_lift_hi"]),
         (

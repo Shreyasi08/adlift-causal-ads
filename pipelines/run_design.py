@@ -8,10 +8,12 @@ from adlift.design import (
     break_even_analysis,
     estimate_design_inputs,
     holdout_power,
+    launch_holdout_design,
     mde_by_duration,
     mde_curve,
     plot_power_analysis,
     power_analysis,
+    segment_gate_design,
 )
 from adlift.reporting import render_file
 from adlift.viz.style import save_figure
@@ -46,6 +48,8 @@ def main() -> None:
         "power_analysis": res,
         "break_even": be,
         "long_term_holdout": ho,
+        "launch_holdout": launch_holdout_design(viewers, panel, acfg),
+        "segment_gate": segment_gate_design(viewers, panel, acfg),
         "weeks_needed_at_recommended_n": weeks_needed,
         "mde_by_duration": dur.to_dict(orient="records"),
         "configured_n_viewers": configured,

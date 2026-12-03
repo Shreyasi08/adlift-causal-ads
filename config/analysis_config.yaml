@@ -41,7 +41,7 @@ novelty:                              # M4 decay model + viewer-level Poisson bo
   segment_column: device
   segments: [mobile, ctv]
   extrapolate_weeks: 8                # plot horizon for the fitted curve
-  launch_exclude: {device: [ctv]}     # launch population for the steady-state profit range
+  launch_exclude: {device: [ctv, desktop]}  # full-launch population (mobile); desktop is gated
   lambda_grid: [0.3, 3.0, 28]         # [min, max, n] fixed-lambda sensitivity grid (step 0.1)
 
 holdout:                              # pre-registered post-launch long-term holdout
@@ -50,6 +50,11 @@ holdout:                              # pre-registered post-launch long-term hol
   burn_in_weeks: 4                    # novelty period excluded from the steady-state window
   window_weeks: 4                     # steady-state lift measured over weeks 5-8
   launch_population: 20000000         # illustrative: viewers reached by a full launch
+  launch_segment: {column: device, values: [mobile]}   # devices launched in full
+  segment_gate:                       # device whose own A/B lift is inconclusive: launch it
+    column: device                    #   behind a larger holdout, sized so the steady-state
+    value: desktop                    #   MDE reaches the minimum practical lift
+    candidate_shares: [0.1, 0.2, 0.3, 0.5]
 
 economics:                            # illustrative
   revenue_per_conversion: 12.0        # platform revenue per incremental conversion (USD)

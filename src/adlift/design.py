@@ -142,6 +142,87 @@ def holdout_power(inputs: dict[str, Any], acfg: dict[str, Any]) -> dict[str, Any
     }
 
 
+def subset_holdout_design(
+    viewers: pd.DataFrame,
+    panel: pd.DataFrame,
+    acfg: dict[str, Any],
+    column: str,
+    values: list[str],
+    shares: list[float],
+) -> dict[str, Any]:
+    """Holdout MDE for a launch limited to ``column in values``, for each holdout ``share``.
+
+    Uses the subset's own control-arm baseline and its own break-even lift (AI cost and
+    conversions per viewer). The subset's population is the platform-wide
+    ``holdout.launch_population`` times the subset's share of viewers.
+    """
+    sub = viewers[viewers[column].astype(str).isin(values)]
+    inputs = estimate_design_inputs(
+        sub, panel[panel["viewer_id"].isin(sub["viewer_id"])], acfg["design"]["cuped_covariates"]
+    )
+    p0 = inputs["p0_primary"]
+    pop_share = len(sub) / len(viewers)
+    pop = acfg["holdout"]["launch_population"] * pop_share
+    kw = {"alpha": acfg["alpha"], "power": acfg["power"], "two_sided": acfg["two_sided"]}
+    target = acfg["min_practical_lift_conversion"]
+    rows = []
+    for s in shares:
+        n_ctrl = pop * s
+        ratio = (1 - s) / s
+        rows.append(
+            {
+                "share": s,
+                "n_holdout": int(n_ctrl),
+                "n_launched": int(pop - n_ctrl),
+                "mde_relative": mde_proportions(p0, n_ctrl, ratio=ratio, **kw),
+                "power_at_min_practical": power_proportions(
+                    p0, target, n_ctrl, alpha=acfg["alpha"], ratio=ratio
+                ),
+            }
+        )
+    return {
+        "column": column,
+        "values": list(values),
+        "share_of_viewers": pop_share,
+        "population": pop,
+        "p0_window": p0,
+        "break_even_lift": break_even_relative_lift(
+            inputs["conversions_per_viewer"], inputs["impressions_per_viewer"], acfg["economics"]
+        ),
+        "target_mde": target,
+        "duration_weeks": acfg["holdout"]["duration_weeks"],
+        "rows": rows,
+    }
+
+
+def launch_holdout_design(
+    viewers: pd.DataFrame, panel: pd.DataFrame, acfg: dict[str, Any]
+) -> dict[str, Any]:
+    """The pre-registered ``holdout.share`` applied to the devices launched in full."""
+    h = acfg["holdout"]
+    ls = h["launch_segment"]
+    res = subset_holdout_design(viewers, panel, acfg, ls["column"], ls["values"], [h["share"]])
+    return {**res, **res.pop("rows")[0]}
+
+
+def segment_gate_design(
+    viewers: pd.DataFrame, panel: pd.DataFrame, acfg: dict[str, Any]
+) -> dict[str, Any]:
+    """Size a larger holdout for a device whose own A/B evidence is inconclusive.
+
+    The device launches to ``1 - share`` of its viewers. Pre-registered rule: pick the
+    smallest candidate share whose MDE is at or below the minimum practical lift (or the
+    largest candidate if none is).
+    """
+    g = acfg["holdout"]["segment_gate"]
+    res = subset_holdout_design(
+        viewers, panel, acfg, g["column"], [g["value"]], g["candidate_shares"]
+    )
+    ok = [r for r in res["rows"] if r["mde_relative"] <= res["target_mde"]]
+    chosen = min(ok, key=lambda r: r["share"]) if ok else max(res["rows"], key=lambda r: r["share"])
+    return {**res, "chosen": chosen, "chosen_meets_target": bool(ok)}
+
+
 def mde_curve(p0: float, r2: float, acfg: dict[str, Any], n_points: int = 60) -> pd.DataFrame:
     """Relative MDE vs total sample size (50/50 split), unadjusted and with CUPED."""
     lo, hi = acfg["design"]["mde_curve_n_total"]

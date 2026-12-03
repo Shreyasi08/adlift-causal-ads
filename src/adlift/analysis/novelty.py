@@ -426,14 +426,22 @@ def steady_state_profit(
 
 
 def holdout_resolution(
-    tau_inf_ci: tuple[float, float], p0: float, acfg: dict[str, Any], tau_assumed: float
+    tau_inf_ci: tuple[float, float],
+    p0: float,
+    acfg: dict[str, Any],
+    tau_assumed: float,
+    population_share: float = 1.0,
 ) -> dict[str, Any]:
-    """Expected precision of the pre-registered long-term holdout vs the current interval."""
+    """Expected precision of the pre-registered long-term holdout vs the current interval.
+
+    ``population_share`` scales the platform-wide launch population to the launched subset.
+    """
     from scipy.stats import norm
 
     h = acfg["holdout"]
-    n_c = h["launch_population"] * h["share"]
-    n_t = h["launch_population"] - n_c
+    n = h["launch_population"] * population_share
+    n_c = n * h["share"]
+    n_t = n - n_c
     p1 = p0 * (1 + tau_assumed)
     se_rel = np.sqrt(p0 * (1 - p0) / n_c + p1 * (1 - p1) / n_t) / p0
     half = float(norm.ppf(1 - acfg["alpha"] / 2) * se_rel)
@@ -545,6 +553,13 @@ def run_novelty(viewers: pd.DataFrame, panel: pd.DataFrame, acfg: dict[str, Any]
             "naive_4wk": lw,
             **{k: v for k, v in la.items() if k != "_boot"},
             "steady_state_profit": steady_state_profit(la["lambda_sensitivity"], lv, acfg),
+            "holdout": holdout_resolution(
+                (la["bootstrap"]["tau_inf"]["ci_low"], la["bootstrap"]["tau_inf"]["ci_high"]),
+                float(lctrl["converted"].mean()),
+                acfg,
+                max(la["fit"]["tau_inf"], 0.0),
+                population_share=float(keep.mean()),
+            ),
         }
     res = {
         "n_viewers": len(viewers),

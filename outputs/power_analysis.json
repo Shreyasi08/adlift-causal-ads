@@ -63,11 +63,103 @@
     "burn_in_weeks": 4,
     "window_weeks": 4,
     "launch_population": 20000000,
+    "launch_segment": {
+      "column": "device",
+      "values": [
+        "mobile"
+      ]
+    },
+    "segment_gate": {
+      "column": "device",
+      "value": "desktop",
+      "candidate_shares": [
+        0.1,
+        0.2,
+        0.3,
+        0.5
+      ]
+    },
     "n_holdout": 1000000,
     "n_launched": 19000000,
     "p0_window": 0.024994213320632935,
     "mde_relative": 0.017960388474051837,
     "power_at_steady_state_target": 0.8768982498715431
+  },
+  "launch_holdout": {
+    "column": "device",
+    "values": [
+      "mobile"
+    ],
+    "share_of_viewers": 0.6000260606060606,
+    "population": 12000521.212121211,
+    "p0_window": 0.028851079048743847,
+    "break_even_lift": 0.005624306139182126,
+    "target_mde": 0.02,
+    "duration_weeks": 8,
+    "rows": [
+      {
+        "share": 0.05,
+        "n_holdout": 600026,
+        "n_launched": 11400495,
+        "mde_relative": 0.021539990894184572,
+        "power_at_min_practical": 0.7393777018826864
+      }
+    ],
+    "share": 0.05,
+    "n_holdout": 600026,
+    "n_launched": 11400495,
+    "mde_relative": 0.021539990894184572,
+    "power_at_min_practical": 0.7393777018826864
+  },
+  "segment_gate": {
+    "column": "device",
+    "values": [
+      "desktop"
+    ],
+    "share_of_viewers": 0.24967060606060607,
+    "population": 4993412.121212121,
+    "p0_window": 0.02280363229112629,
+    "break_even_lift": 0.007144187304890739,
+    "target_mde": 0.02,
+    "duration_weeks": 8,
+    "rows": [
+      {
+        "share": 0.1,
+        "n_holdout": 499341,
+        "n_launched": 4494070,
+        "mde_relative": 0.02739381996751277,
+        "power_at_min_practical": 0.5343716581387687
+      },
+      {
+        "share": 0.2,
+        "n_holdout": 998682,
+        "n_launched": 3994729,
+        "mde_relative": 0.020559091002858597,
+        "power_at_min_practical": 0.7780388828372127
+      },
+      {
+        "share": 0.3,
+        "n_holdout": 1498023,
+        "n_launched": 3495388,
+        "mde_relative": 0.017956569783497047,
+        "power_at_min_practical": 0.87687587904781
+      },
+      {
+        "share": 0.5,
+        "n_holdout": 2496706,
+        "n_launched": 2496706,
+        "mde_relative": 0.016480254846743654,
+        "power_at_min_practical": 0.9246514350253451
+      }
+    ],
+    "chosen": {
+      "share": 0.3,
+      "n_holdout": 1498023,
+      "n_launched": 3495388,
+      "mde_relative": 0.017956569783497047,
+      "power_at_min_practical": 0.87687587904781
+    },
+    "chosen_meets_target": true
   },
   "weeks_needed_at_recommended_n": 4,
   "mde_by_duration": [
