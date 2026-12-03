@@ -404,9 +404,11 @@
         "threshold": 0.01,
         "harm_is_increase": true,
         "p_noninferiority": 0.0,
+        "breach_confirmed": false,
         "worst_case_bound": -0.013378955883025678,
         "holm_p_value": 0.0,
-        "passed": true
+        "passed": true,
+        "status": "pass"
       },
       {
         "guardrail": "organic_watch_minutes",
@@ -418,9 +420,11 @@
         "threshold": -0.01,
         "harm_is_increase": false,
         "p_noninferiority": 1.906333168605997e-23,
+        "breach_confirmed": false,
         "worst_case_bound": -0.0012997049341294102,
         "holm_p_value": 3.812666337211994e-23,
-        "passed": true
+        "passed": true,
+        "status": "pass"
       },
       {
         "guardrail": "negative_feedback_per_1k",
@@ -432,12 +436,178 @@
         "threshold": 0.05,
         "harm_is_increase": true,
         "p_noninferiority": 0.002407372446443019,
+        "breach_confirmed": false,
         "worst_case_bound": 0.045222225702433096,
         "holm_p_value": 0.002407372446443019,
-        "passed": true
+        "passed": true,
+        "status": "pass"
       }
     ],
     "all_passed": true
+  },
+  "segment_guardrails": {
+    "by": "device",
+    "n_tests": 9,
+    "rows": [
+      {
+        "device": "mobile",
+        "guardrail": "skip_rate",
+        "scale": "absolute",
+        "estimate": -0.030292985531911842,
+        "se": 0.00012211163138792618,
+        "ci_low": -0.03053231993152561,
+        "ci_high": -0.030053651132298076,
+        "threshold": 0.01,
+        "harm_is_increase": true,
+        "p_noninferiority": 0.0,
+        "breach_confirmed": false,
+        "worst_case_bound": -0.029982921531921433,
+        "holm_p_value": 0.0,
+        "passed": true,
+        "status": "pass"
+      },
+      {
+        "device": "mobile",
+        "guardrail": "organic_watch_minutes",
+        "scale": "relative",
+        "estimate": 0.0007520764550961179,
+        "se": 0.0014426461172536277,
+        "ci_low": -0.0020754579771575404,
+        "ci_high": 0.003579610887349776,
+        "threshold": -0.01,
+        "harm_is_increase": false,
+        "p_noninferiority": 4.561226357720417e-14,
+        "breach_confirmed": false,
+        "worst_case_bound": -0.002911068657307325,
+        "holm_p_value": 3.192858450404292e-13,
+        "passed": true,
+        "status": "pass"
+      },
+      {
+        "device": "mobile",
+        "guardrail": "negative_feedback_per_1k",
+        "scale": "relative",
+        "estimate": 0.027986890657699437,
+        "se": 0.008905599736477981,
+        "ci_low": 0.010532235913473197,
+        "ci_high": 0.04544154540192567,
+        "threshold": 0.05,
+        "harm_is_increase": true,
+        "p_noninferiority": 0.006721211752954801,
+        "breach_confirmed": false,
+        "worst_case_bound": 0.05059985426502146,
+        "holm_p_value": 0.026884847011819205,
+        "passed": true,
+        "status": "pass"
+      },
+      {
+        "device": "desktop",
+        "guardrail": "skip_rate",
+        "scale": "absolute",
+        "estimate": 1.658018764733038e-05,
+        "se": 0.00018706645963040034,
+        "ci_low": -0.00035006333594367025,
+        "ci_high": 0.000383223711238331,
+        "threshold": 0.01,
+        "harm_is_increase": true,
+        "p_noninferiority": 0.0,
+        "breach_confirmed": false,
+        "worst_case_bound": 0.0004915765010843594,
+        "holm_p_value": 0.0,
+        "passed": true,
+        "status": "pass"
+      },
+      {
+        "device": "desktop",
+        "guardrail": "organic_watch_minutes",
+        "scale": "relative",
+        "estimate": 0.0008312156372549673,
+        "se": 0.0022365990630598123,
+        "ci_low": -0.0035524379741982944,
+        "ci_high": 0.005214869248708229,
+        "threshold": -0.01,
+        "harm_is_increase": false,
+        "p_noninferiority": 6.403791685856933e-07,
+        "breach_confirmed": false,
+        "worst_case_bound": -0.004847922737893264,
+        "holm_p_value": 3.84227501151416e-06,
+        "passed": true,
+        "status": "pass"
+      },
+      {
+        "device": "desktop",
+        "guardrail": "negative_feedback_per_1k",
+        "scale": "relative",
+        "estimate": 0.029218855388505105,
+        "se": 0.013815674005161153,
+        "ci_low": 0.0021406319162430056,
+        "ci_high": 0.05629707886076721,
+        "threshold": 0.05,
+        "harm_is_increase": true,
+        "p_noninferiority": 0.06626859284266515,
+        "breach_confirmed": false,
+        "worst_case_bound": 0.06429940501276751,
+        "holm_p_value": 0.19880577852799544,
+        "passed": false,
+        "status": "inconclusive"
+      },
+      {
+        "device": "ctv",
+        "guardrail": "skip_rate",
+        "scale": "absolute",
+        "estimate": 0.030044705392729465,
+        "se": 0.00021722717363201088,
+        "ci_low": 0.029618947955947293,
+        "ci_high": 0.030470462829511637,
+        "threshold": 0.01,
+        "harm_is_increase": true,
+        "p_noninferiority": 1.0,
+        "breach_confirmed": true,
+        "worst_case_bound": 0.030596285333128265,
+        "holm_p_value": 1.0,
+        "passed": false,
+        "status": "breach"
+      },
+      {
+        "device": "ctv",
+        "guardrail": "organic_watch_minutes",
+        "scale": "relative",
+        "estimate": 0.002796132704554033,
+        "se": 0.002893956909271138,
+        "ci_low": -0.002875918610428246,
+        "ci_high": 0.008468184019536312,
+        "threshold": -0.01,
+        "harm_is_increase": false,
+        "p_noninferiority": 4.896967731522076e-06,
+        "breach_confirmed": false,
+        "worst_case_bound": -0.004552158730828532,
+        "holm_p_value": 2.448483865761038e-05,
+        "passed": true,
+        "status": "pass"
+      },
+      {
+        "device": "ctv",
+        "guardrail": "negative_feedback_per_1k",
+        "scale": "relative",
+        "estimate": 0.04275402476881296,
+        "se": 0.018023199982508672,
+        "ci_low": 0.007429201916933033,
+        "ci_high": 0.07807884762069289,
+        "threshold": 0.05,
+        "harm_is_increase": true,
+        "p_noninferiority": 0.34382876607496415,
+        "breach_confirmed": false,
+        "worst_case_bound": 0.08851826045779959,
+        "holm_p_value": 0.6876575321499283,
+        "passed": false,
+        "status": "inconclusive"
+      }
+    ],
+    "confirmed_breaches": [
+      "ctv:skip_rate"
+    ],
+    "all_passed": false,
+    "note": "passed = non-inferiority rejected after Holm across all segment x guardrail cells; breach_confirmed = entire 95% CI beyond the threshold in the harmful direction; inconclusive = neither (the segment is too small to demonstrate safety)."
   },
   "practical_significance": {
     "primary_rel_lift": 0.040107570481549004,
@@ -593,65 +763,6 @@
         "holm_p_value": 0.004454107549147562
       }
     ],
-    "skip_rate_by_device": [
-      {
-        "device": "mobile",
-        "metric": "skip_rate",
-        "method": "delta_method",
-        "control_mean": 0.45017026610702066,
-        "treatment_mean": 0.4198772805751088,
-        "abs_effect": -0.030292985531911842,
-        "se": 0.00012211163138792618,
-        "ci_low": -0.03053231993152561,
-        "ci_high": -0.030053651132298076,
-        "p_value": 0.0,
-        "rel_effect": -0.06729228430362433,
-        "rel_se": 0.0002622147884305185,
-        "rel_ci_low": -0.06780621584516193,
-        "rel_ci_high": -0.06677835276208673,
-        "n_control": 989807,
-        "n_treatment": 990279,
-        "exceeds_guardrail": 0.0
-      },
-      {
-        "device": "desktop",
-        "metric": "skip_rate",
-        "method": "delta_method",
-        "control_mean": 0.4000033354870772,
-        "treatment_mean": 0.40001991567472456,
-        "abs_effect": 1.658018764733038e-05,
-        "se": 0.00018706645963040034,
-        "ci_low": -0.00035006333594367025,
-        "ci_high": 0.000383223711238331,
-        "p_value": 0.9293738949120542,
-        "rel_effect": 4.14501234773379e-05,
-        "rel_se": 0.0004676719454375642,
-        "rel_ci_low": -0.0008751700461600691,
-        "rel_ci_high": 0.0009580702931147449,
-        "n_control": 412522,
-        "n_treatment": 411391,
-        "exceeds_guardrail": 0.0
-      },
-      {
-        "device": "ctv",
-        "metric": "skip_rate",
-        "method": "delta_method",
-        "control_mean": 0.2500112003506618,
-        "treatment_mean": 0.2800559057433913,
-        "abs_effect": 0.030044705392729465,
-        "se": 0.00021722717363201088,
-        "ci_low": 0.029618947955947293,
-        "ci_high": 0.030470462829511637,
-        "p_value": 0.0,
-        "rel_effect": 0.12017343763235089,
-        "rel_se": 0.000920695029890452,
-        "rel_ci_low": 0.11836890853302057,
-        "rel_ci_high": 0.12197796673168121,
-        "n_control": 248013,
-        "n_treatment": 247988,
-        "exceeds_guardrail": 1.0
-      }
-    ],
     "warning": "Exploratory: pre-registered cuts only, Holm-adjusted across all segment tests. Segments are not powered individually; do not launch/withhold on a segment result alone (see M5 for honest heterogeneity estimation)."
   },
   "srm_demo_inject_srm": {
@@ -695,7 +806,8 @@
         "passed": false
       }
     ],
-    "passed": false
+    "passed": false,
+    "interpretation": "The overall SRM check FAILS (p = 1.1e-09 < 0.001); the per-device check pinpoints the source: ctv (p = 2.7e-43, treated share 0.474)."
   },
   "truth": {
     "conversion_abs": 0.0009518223417551222,

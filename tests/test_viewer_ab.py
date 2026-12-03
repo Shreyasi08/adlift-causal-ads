@@ -84,3 +84,36 @@ def test_coverage_study_runs() -> None:
     assert set(summary.method) >= {"unadjusted (Welch)", "delta method", "naive iid-impression SE"}
     assert np.all((summary.coverage >= 0) & (summary.coverage <= 1))
     assert len(reps) == 3 * len(summary)
+
+
+def test_segment_guardrails_flag_ctv_skip_breach(res) -> None:
+    sg = res["segment_guardrails"]
+    assert sg["n_tests"] == 9
+    rows = {(r["device"], r["guardrail"]): r for r in sg["rows"]}
+    ctv_skip = rows[("ctv", "skip_rate")]
+    # True CTV skip effect is +3 pp vs a +1 pp threshold: a confirmed breach that fails.
+    assert ctv_skip["breach_confirmed"] and not ctv_skip["passed"]
+    assert "ctv:skip_rate" in sg["confirmed_breaches"]
+    assert not rows[("mobile", "skip_rate")]["breach_confirmed"]
+
+
+def test_srm_interpretation_wording() -> None:
+    import importlib.util
+
+    from adlift.config import PROJECT_ROOT
+
+    spec = importlib.util.spec_from_file_location(
+        "rp1", PROJECT_ROOT / "pipelines" / "run_phase1.py"
+    )
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    srm = {
+        "alpha": 0.001,
+        "overall": {"p_value": 1e-9, "passed": False},
+        "by_device": [
+            {"device": "ctv", "p_value": 3e-43, "passed": False, "treatment_share": 0.474},
+            {"device": "mobile", "p_value": 0.5, "passed": True, "treatment_share": 0.5},
+        ],
+    }
+    text = mod.srm_interpretation(srm)
+    assert "FAILS" in text and "ctv" in text and "mobile" not in text

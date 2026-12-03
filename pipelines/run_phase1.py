@@ -24,6 +24,24 @@ from adlift.viz.style import save_figure
 RESULTS = OUTPUTS_DIR / "viewer_ab_results.json"
 
 
+def srm_interpretation(srm: dict) -> str:
+    """Plain-language SRM verdict generated from the test results (no hand-typed numbers)."""
+    o, a = srm["overall"], srm["alpha"]
+    failing = [d for d in srm["by_device"] if not d["passed"]]
+    overall = (
+        f"The overall SRM check FAILS (p = {o['p_value']:.1e} < {a})"
+        if not o["passed"]
+        else f"The overall SRM check passes (p = {o['p_value']:.3f} >= {a})"
+    )
+    if not failing:
+        return overall + "; no device shows a mismatch."
+    src = ", ".join(
+        f"{d['device']} (p = {d['p_value']:.1e}, treated share {d['treatment_share']:.3f})"
+        for d in failing
+    )
+    return f"{overall}; the per-device check pinpoints the source: {src}."
+
+
 def run_m3(skip_coverage: bool = False) -> dict:
     """Run the M3 analysis, validation and figures; write the results JSON."""
     acfg, scfg = load_config("analysis_config"), load_config("sim_config")
@@ -41,10 +59,12 @@ def run_m3(skip_coverage: bool = False) -> dict:
     demo_cfg["viewers"]["n_viewers"] = acfg["viewer_ab"]["srm_demo_n_viewers"]
     demo_cfg["viewers"]["inject_srm"] = True
     demo = simulate_viewer_experiment(demo_cfg)
+    demo_srm = srm_checks(demo.viewers, acfg)
     res["srm_demo_inject_srm"] = {
         "n_viewers_simulated": demo_cfg["viewers"]["n_viewers"],
         "n_dropped": demo.n_dropped_srm,
-        **srm_checks(demo.viewers, acfg),
+        **demo_srm,
+        "interpretation": srm_interpretation(demo_srm),
     }
 
     # Ground-truth validation (validation/ is the only code that reads ground truth).

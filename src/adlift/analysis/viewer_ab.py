@@ -148,57 +148,115 @@ def _noninferiority_p(est: float, se: float, bound: float, harm_is_increase: boo
     return float(norm.sf(z))
 
 
-def guardrails(v: pd.DataFrame, ratios: dict[str, Any], acfg: dict[str, Any]) -> dict[str, Any]:
-    """Non-inferiority guardrail tests with Holm correction across the guardrail family."""
+def _ratio_delta(v: pd.DataFrame, name: str, alpha: float) -> dict[str, Any]:
+    """Delta-method estimate (dict) for one ratio metric on the rows of ``v``."""
+    num, den, kind = RATIO_METRICS[name]
+    t = v["treatment"].to_numpy() == 1
+    n, d = v[num].to_numpy(float), v[den].to_numpy(float)
+    return ratio_metric_test(n[t], d[t], n[~t], d[~t], name, alpha, kind)["delta"].to_dict()
+
+
+def _guardrail_rows(
+    v: pd.DataFrame, acfg: dict[str, Any], ratios: dict[str, Any] | None = None
+) -> list[dict[str, Any]]:
+    """Unadjusted guardrail estimates vs thresholds (no multiplicity correction yet)."""
     g, alpha = acfg["guardrails"], acfg["alpha"]
     org_t, org_c = _arms(v, "organic_minutes")
     organic = welch_test(org_t, org_c, "organic_minutes", alpha).to_dict()
-    skip, nfb = ratios["skip_rate"]["delta"], ratios["negative_feedback_rate"]["delta"]
-    rows = [
-        {
-            "guardrail": "skip_rate",
-            "scale": "absolute",
-            "estimate": skip["abs_effect"],
-            "se": skip["se"],
-            "ci_low": skip["ci_low"],
-            "ci_high": skip["ci_high"],
-            "threshold": g["skip_rate"]["max_abs_increase"],
-            "harm_is_increase": True,
-        },
-        {
-            "guardrail": "organic_watch_minutes",
-            "scale": "relative",
-            "estimate": organic["rel_effect"],
-            "se": organic["rel_se"],
-            "ci_low": organic["rel_ci_low"],
-            "ci_high": organic["rel_ci_high"],
-            "threshold": -g["organic_watch_minutes"]["max_rel_decrease"],
-            "harm_is_increase": False,
-        },
-        {
-            "guardrail": "negative_feedback_per_1k",
-            "scale": "relative",
-            "estimate": nfb["rel_effect"],
-            "se": nfb["rel_se"],
-            "ci_low": nfb["rel_ci_low"],
-            "ci_high": nfb["rel_ci_high"],
-            "threshold": g["negative_feedback_per_1k"]["max_rel_increase"],
-            "harm_is_increase": True,
-        },
-    ]
-    m = len(rows)
-    z_bonf = norm.ppf(1 - alpha / m)
-    for r in rows:
-        r["p_noninferiority"] = _noninferiority_p(
-            r["estimate"], r["se"], r["threshold"], r["harm_is_increase"]
+    if ratios is None:
+        skip, nfb = (
+            _ratio_delta(v, "skip_rate", alpha),
+            _ratio_delta(v, "negative_feedback_rate", alpha),
         )
-        sign = 1 if r["harm_is_increase"] else -1
-        r["worst_case_bound"] = r["estimate"] + sign * z_bonf * r["se"]  # one-sided, alpha/m
+    else:
+        skip, nfb = ratios["skip_rate"]["delta"], ratios["negative_feedback_rate"]["delta"]
+    specs = [
+        ("skip_rate", "absolute", skip, "abs", g["skip_rate"]["max_abs_increase"], True),
+        (
+            "organic_watch_minutes",
+            "relative",
+            organic,
+            "rel",
+            -g["organic_watch_minutes"]["max_rel_decrease"],
+            False,
+        ),
+        (
+            "negative_feedback_per_1k",
+            "relative",
+            nfb,
+            "rel",
+            g["negative_feedback_per_1k"]["max_rel_increase"],
+            True,
+        ),
+    ]
+    rows = []
+    for name, scale, e, kind, thr, harm_up in specs:
+        est = e["abs_effect"] if kind == "abs" else e["rel_effect"]
+        se = e["se"] if kind == "abs" else e["rel_se"]
+        lo = e["ci_low"] if kind == "abs" else e["rel_ci_low"]
+        hi = e["ci_high"] if kind == "abs" else e["rel_ci_high"]
+        rows.append(
+            {
+                "guardrail": name,
+                "scale": scale,
+                "estimate": est,
+                "se": se,
+                "ci_low": lo,
+                "ci_high": hi,
+                "threshold": thr,
+                "harm_is_increase": harm_up,
+                "p_noninferiority": _noninferiority_p(est, se, thr, harm_up),
+                # Whole 95% CI beyond the threshold in the harmful direction: a confirmed breach.
+                "breach_confirmed": bool(lo > thr if harm_up else hi < thr),
+            }
+        )
+    return rows
+
+
+def _holm_guardrails(rows: list[dict[str, Any]], alpha: float) -> list[dict[str, Any]]:
+    """Holm-adjust non-inferiority p-values across ``rows``; add pass flags and bounds."""
+    z_bonf = norm.ppf(1 - alpha / len(rows))
     adj = holm([r["p_noninferiority"] for r in rows])
     for r, p in zip(rows, adj, strict=True):
+        sign = 1 if r["harm_is_increase"] else -1
+        r["worst_case_bound"] = r["estimate"] + sign * z_bonf * r["se"]  # one-sided, alpha/m
         r["holm_p_value"] = float(p)
         r["passed"] = bool(p < alpha)
+        # pass: safety shown; breach: harm shown; inconclusive: neither (typically underpowered).
+        r["status"] = (
+            "breach" if r["breach_confirmed"] else ("pass" if r["passed"] else "inconclusive")
+        )
+    return rows
+
+
+def guardrails(v: pd.DataFrame, ratios: dict[str, Any], acfg: dict[str, Any]) -> dict[str, Any]:
+    """Pre-registered guardrails: non-inferiority tests, Holm across the three guardrails."""
+    rows = _holm_guardrails(_guardrail_rows(v, acfg, ratios), acfg["alpha"])
     return {"rows": rows, "all_passed": all(r["passed"] for r in rows)}
+
+
+def segment_guardrails(v: pd.DataFrame, acfg: dict[str, Any], by: str = "device") -> dict[str, Any]:
+    """Guardrails within each level of ``by`` (device x guardrail), Holm across all cells.
+
+    Diagnostic rather than pre-registered as a launch gate, but a confirmed breach in a
+    segment (whole CI beyond the threshold) blocks launching to that segment.
+    """
+    rows = []
+    for level, g in v.groupby(by, observed=True):
+        rows.extend({by: str(level), **r} for r in _guardrail_rows(g, acfg))
+    rows = _holm_guardrails(rows, acfg["alpha"])
+    breaches = [f"{r[by]}:{r['guardrail']}" for r in rows if r["breach_confirmed"]]
+    return {
+        "by": by,
+        "n_tests": len(rows),
+        "rows": rows,
+        "confirmed_breaches": breaches,
+        "all_passed": all(r["passed"] for r in rows),
+        "note": "passed = non-inferiority rejected after Holm across all segment x guardrail "
+        "cells; "
+        "breach_confirmed = entire 95% CI beyond the threshold in the harmful direction; "
+        "inconclusive = neither (the segment is too small to demonstrate safety).",
+    }
 
 
 # --------------------------------------------------------------------------- 7. practical sig.
@@ -268,24 +326,9 @@ def segment_analysis(v: pd.DataFrame, acfg: dict[str, Any]) -> dict[str, Any]:
     adj = holm([r["p_value"] for r in rows])
     for r, p in zip(rows, adj, strict=True):
         r["holm_p_value"] = float(p)
-    skip_by_device = []
-    for level, g in v.groupby("device", observed=True):
-        num, den, kind = RATIO_METRICS["skip_rate"]
-        t = g["treatment"].to_numpy() == 1
-        n, d = g[num].to_numpy(float), g[den].to_numpy(float)
-        res = ratio_metric_test(n[t], d[t], n[~t], d[~t], "skip_rate", acfg["alpha"], kind)
-        skip_by_device.append(
-            {
-                "device": str(level),
-                **res["delta"].to_dict(),
-                "exceeds_guardrail": res["delta"].ci_low
-                > acfg["guardrails"]["skip_rate"]["max_abs_increase"],
-            }
-        )
     return {
         "n_tests": len(rows),
         "rows": rows,
-        "skip_rate_by_device": skip_by_device,
         "warning": "Exploratory: pre-registered cuts only, Holm-adjusted across all segment tests. "
         "Segments are not powered individually; do not launch/withhold on a segment result "
         "alone (see M5 for honest heterogeneity estimation).",
@@ -351,6 +394,7 @@ def run_viewer_ab(v: pd.DataFrame, acfg: dict[str, Any]) -> dict[str, Any]:
     res["primary"] = primary
     res["ratio_metrics"] = ratio_metrics(v, acfg)
     res["guardrails"] = guardrails(v, res["ratio_metrics"], acfg)
+    res["segment_guardrails"] = segment_guardrails(v, acfg, "device")
     res["practical_significance"] = practical_significance(v, primary, acfg)
     res["segments"] = segment_analysis(v, acfg)
     return res
