@@ -25,6 +25,13 @@ design:                               # M2 power analysis -> sim_config viewers.
   mde_curve_n_total: [250000, 8000000]
   max_duration_weeks: 8
 
+holdout:                              # pre-registered post-launch long-term holdout
+  share: 0.05                         # ~5% of viewers stay on human creatives
+  duration_weeks: 8                   # minimum; run longer if decay has not flattened
+  burn_in_weeks: 4                    # novelty period excluded from the steady-state window
+  window_weeks: 4                     # steady-state lift measured over weeks 5-8
+  launch_population: 20000000         # illustrative: viewers reached by a full launch
+
 economics:                            # illustrative
   revenue_per_conversion: 12.0        # platform revenue per incremental conversion (USD)
   ai_cost_per_creative: 0.50          # generation cost per AI creative variant

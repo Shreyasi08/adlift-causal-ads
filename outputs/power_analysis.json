@@ -2,6 +2,8 @@
   "design_inputs": {
     "n_control_viewers": 1650342,
     "p0_primary": 0.024994213320632935,
+    "conversions_per_viewer": 0.025574093127363903,
+    "impressions_per_viewer": 33.27529142444415,
     "p0_weekly": 0.006357015697352427,
     "cumulative_conversion_by_week": [
       0.006395644054383879,
@@ -42,6 +44,30 @@
     "mde_at_recommended_unadjusted": 0.01935520120576176,
     "mde_at_recommended_cuped": 0.019328907619572747,
     "power_at_recommended_cuped": 0.8259868898501316
+  },
+  "break_even": {
+    "ai_cost_per_1k_impressions": 0.060000000000000005,
+    "impressions_per_viewer_4wk": 33.27529142444415,
+    "conversions_per_viewer_4wk": 0.025574093127363903,
+    "ai_cost_per_treated_viewer_4wk": 0.001996517485466649,
+    "revenue_per_viewer_4wk": 0.30688911752836684,
+    "break_even_relative_lift": 0.0065056640051177565,
+    "min_practical_lift": 0.02,
+    "margin_over_break_even_pp": 0.013494335994882244,
+    "min_practical_to_break_even_ratio": 3.0742442253806477,
+    "consistent": true
+  },
+  "long_term_holdout": {
+    "share": 0.05,
+    "duration_weeks": 8,
+    "burn_in_weeks": 4,
+    "window_weeks": 4,
+    "launch_population": 20000000,
+    "n_holdout": 1000000,
+    "n_launched": 19000000,
+    "p0_window": 0.024994213320632935,
+    "mde_relative": 0.017960388474051837,
+    "power_at_steady_state_target": 0.8768982498715431
   },
   "weeks_needed_at_recommended_n": 4,
   "mde_by_duration": [

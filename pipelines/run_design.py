@@ -5,7 +5,9 @@ from __future__ import annotations
 from adlift.config import PROJECT_ROOT, load_config
 from adlift.data.io import OUTPUTS_DIR, load_viewer_data, write_json
 from adlift.design import (
+    break_even_analysis,
     estimate_design_inputs,
+    holdout_power,
     mde_by_duration,
     mde_curve,
     plot_power_analysis,
@@ -27,6 +29,8 @@ def main() -> None:
     viewers, panel = load_viewer_data()
     inputs = estimate_design_inputs(viewers, panel, acfg["design"]["cuped_covariates"])
     res = power_analysis(inputs, acfg)
+    be = break_even_analysis(inputs, acfg)
+    ho = holdout_power(inputs, acfg)
     curve = mde_curve(res["p0"], res["cuped_r2"], acfg)
     dur = mde_by_duration(
         inputs["cumulative_conversion_by_week"], res["cuped_r2"], res["n_total_recommended"], acfg
@@ -40,6 +44,8 @@ def main() -> None:
     out = {
         "design_inputs": inputs,
         "power_analysis": res,
+        "break_even": be,
+        "long_term_holdout": ho,
         "weeks_needed_at_recommended_n": weeks_needed,
         "mde_by_duration": dur.to_dict(orient="records"),
         "configured_n_viewers": configured,
@@ -91,6 +97,27 @@ def main() -> None:
         "serving_cost": f"{e['ai_serving_cost_per_1k_impressions']:.2f}",
         "creative_cost": f"{e['ai_cost_per_creative']:.2f}",
         "imps_per_creative": f"{e['impressions_per_creative']:,}",
+        "cost_per_1k": f"{be['ai_cost_per_1k_impressions']:.3f}",
+        "imps_per_viewer": f"{be['impressions_per_viewer_4wk']:.1f}",
+        "conv_per_viewer": f"{be['conversions_per_viewer_4wk']:.4f}",
+        "cost_per_viewer": f"{be['ai_cost_per_treated_viewer_4wk']:.5f}",
+        "rev_per_viewer": f"{be['revenue_per_viewer_4wk']:.4f}",
+        "break_even": _pct(be["break_even_relative_lift"]),
+        "be_margin": f"{be['margin_over_break_even_pp'] * 100:.2f}",
+        "be_ratio": f"{be['min_practical_to_break_even_ratio']:.1f}",
+        "be_consistent": "consistent"
+        if be["consistent"]
+        else "INCONSISTENT: the minimum practical lift is below break-even (flagged for review)",
+        "ho_share": _pct(ho["share"], 0),
+        "ho_weeks": ho["duration_weeks"],
+        "ho_burn_in": ho["burn_in_weeks"],
+        "ho_window_start": ho["burn_in_weeks"] + 1,
+        "ho_window_end": ho["burn_in_weeks"] + ho["window_weeks"],
+        "ho_population": f"{ho['launch_population']:,}",
+        "ho_n_holdout": f"{ho['n_holdout']:,}",
+        "ho_n_launched": f"{ho['n_launched']:,}",
+        "ho_mde": _pct(ho["mde_relative"]),
+        "ho_power": _pct(ho["power_at_steady_state_target"], 1),
     }
     render_file(TEMPLATE, REPORT, values)
 
@@ -105,6 +132,13 @@ def main() -> None:
     print(
         f"MDE at recommended n: {res['mde_at_recommended_cuped']:.3%}; "
         f"power at +{res['min_practical_lift']:.0%}: {res['power_at_recommended_cuped']:.1%}"
+    )
+    print(
+        f"Break-even lift {be['break_even_relative_lift']:.2%} vs min practical "
+        f"{be['min_practical_lift']:.0%} -> {values['be_consistent']}"
+    )
+    print(
+        f"Holdout ({ho['share']:.0%} of {ho['launch_population']:,}): MDE {ho['mde_relative']:.2%}"
     )
     print(f"Configured n_viewers = {configured:,} -> {values['config_status']}")
     print(

@@ -15,6 +15,11 @@ import pandas as pd
 from matplotlib.figure import Figure
 from matplotlib.ticker import NullFormatter
 
+from adlift.economics import (
+    ai_cost_per_1k_impressions,
+    ai_cost_per_viewer,
+    break_even_relative_lift,
+)
 from adlift.stats.cuped import variance_reduction
 from adlift.stats.power import mde_proportions, power_proportions, sample_size_proportions
 from adlift.viz.style import REFERENCE, SERIES, TEXT_SECONDARY, apply_style
@@ -38,6 +43,8 @@ def estimate_design_inputs(
     return {
         "n_control_viewers": int(len(ctrl)),
         "p0_primary": float(y.mean()),
+        "conversions_per_viewer": float(ctrl["conversions"].mean()),
+        "impressions_per_viewer": float(ctrl["impressions"].mean()),
         "p0_weekly": float((cpanel["conversions"] > 0).mean()),
         "cumulative_conversion_by_week": cum,
         "cuped_covariates": covariates,
@@ -86,6 +93,51 @@ def power_analysis(inputs: dict[str, Any], acfg: dict[str, Any]) -> dict[str, An
         "mde_at_recommended_cuped": mde_proportions(p0, n_arm_rec, variance_reduction=r2, **kw),
         "power_at_recommended_cuped": power_proportions(
             p0, mde, n_arm_rec, alpha=alpha, two_sided=two_sided, variance_reduction=r2
+        ),
+    }
+
+
+def break_even_analysis(inputs: dict[str, Any], acfg: dict[str, Any]) -> dict[str, Any]:
+    """Break-even relative lift vs the minimum practical lift (are they consistent?)."""
+    econ = acfg["economics"]
+    imps, conv = inputs["impressions_per_viewer"], inputs["conversions_per_viewer"]
+    be = break_even_relative_lift(conv, imps, econ)
+    mpl = acfg["min_practical_lift_conversion"]
+    return {
+        "ai_cost_per_1k_impressions": ai_cost_per_1k_impressions(econ),
+        "impressions_per_viewer_4wk": imps,
+        "conversions_per_viewer_4wk": conv,
+        "ai_cost_per_treated_viewer_4wk": ai_cost_per_viewer(imps, econ),
+        "revenue_per_viewer_4wk": conv * econ["revenue_per_conversion"],
+        "break_even_relative_lift": be,
+        "min_practical_lift": mpl,
+        "margin_over_break_even_pp": mpl - be,
+        "min_practical_to_break_even_ratio": mpl / be,
+        "consistent": mpl > be,
+    }
+
+
+def holdout_power(inputs: dict[str, Any], acfg: dict[str, Any]) -> dict[str, Any]:
+    """MDE of the post-launch long-term holdout for the steady-state lift.
+
+    The holdout keeps ``share`` of the launch population on human creatives; the
+    steady-state lift is measured over a ``window_weeks`` window that starts after
+    ``burn_in_weeks`` (novelty period). Baseline = 4-week conversion rate (window length 4).
+    """
+    h = acfg["holdout"]
+    n = h["launch_population"]
+    n_ctrl = n * h["share"]
+    ratio = (1 - h["share"]) / h["share"]
+    p0 = inputs["p0_primary"]
+    kw = {"alpha": acfg["alpha"], "power": acfg["power"], "two_sided": acfg["two_sided"]}
+    return {
+        **h,
+        "n_holdout": int(n_ctrl),
+        "n_launched": int(n - n_ctrl),
+        "p0_window": p0,
+        "mde_relative": mde_proportions(p0, n_ctrl, ratio=ratio, **kw),
+        "power_at_steady_state_target": power_proportions(
+            p0, acfg["min_practical_lift_conversion"], n_ctrl, alpha=acfg["alpha"], ratio=ratio
         ),
     }
 

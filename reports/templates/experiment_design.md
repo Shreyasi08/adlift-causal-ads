@@ -62,6 +62,27 @@ At the recommended size the test detects a **{{mde_at_rec_cuped}}** relative lif
 
 ![Power analysis](figures/m2_power_analysis.png)
 
+### 5.1 Break-even lift and the minimum practical lift
+
+The smallest lift that pays for itself is the **break-even** lift, where incremental revenue equals AI cost. These inputs come from control-arm traffic over the 4-week window and the illustrative costs in `config/analysis_config.yaml`:
+
+| Quantity | Value |
+|---|---|
+| AI cost per 1k impressions (serving ${{serving_cost}} + ${{creative_cost}} ÷ {{imps_per_creative}} generation) | ${{cost_per_1k}} |
+| Impressions per viewer (4 weeks) | {{imps_per_viewer}} |
+| AI cost per treated viewer (4 weeks) | ${{cost_per_viewer}} |
+| Conversions per viewer (4 weeks) | {{conv_per_viewer}} |
+| Revenue per viewer (4 weeks, at ${{rev_per_conv}}/conversion) | ${{rev_per_viewer}} |
+| **Break-even relative lift** = cost per viewer ÷ revenue per viewer | **{{break_even}}** |
+
+**Minimum practical lift = +{{mde_rel}} = break-even ({{break_even}}) + a {{be_margin}} pp margin**, about {{be_ratio}}× break-even. Status: **{{be_consistent}}**. The margin above break-even is deliberate:
+
+1. **Novelty.** The test is powered on the 4-week average lift, which includes the novelty premium. The long-run (steady-state) lift will be lower, so a lift just above break-even in the test is likely to fall below it after launch.
+2. **Costs the formula omits.** These include engineering and maintenance of the generation pipeline, creative-review (policy) workload, and the brand risk of AI content.
+3. **Cost uncertainty.** Generation and serving costs are estimates. A lift of {{be_ratio}}× break-even still pays off if costs turn out roughly that many times higher.
+
+The break-even is on *conversions per viewer*, while the primary metric is the *share of viewers converting*. The two lifts nearly coincide because few viewers convert more than once in 4 weeks; M3 reports both.
+
 ## 6. Sample size and run length
 
 **Sample size.** `viewers.n_viewers` in `config/sim_config.yaml` is set to the recommended **{{n_total_recommended}}**: the CUPED-adjusted requirement ({{n_total_cuped}}) plus a {{buffer}} buffer for viewers lost to SRM exclusions, bot filtering or attrition, rounded up to the nearest {{round_up_to}}. Currently configured: **{{configured_n}}** ({{config_status}}).
@@ -107,7 +128,27 @@ Outcomes that are not a full launch:
 - If (2) holds overall but fails, or the lift is negative, in a pre-registered segment, recommend a **segment-only launch** and a follow-up test in the excluded segment.
 - If the CI includes both 0 and +{{mde_rel}}, the result is inconclusive: **do not launch**, and iterate on the creative before re-testing. Do not extend the test after looking.
 
-## 10. Analysis plan (executed in M3–M4)
+## 10. Long-term holdout (pre-registered, post-launch)
+
+**Why.** This test is powered for the **4-week average lift**, which includes the novelty premium. It is *not* powered for the **steady-state lift** that the profit rule (§9) and the revenue forecast depend on. M4 extrapolates the steady state from four weekly estimates, but that extrapolation is model-based and has a wide interval. A long-term holdout measures it directly.
+
+**Plan.** If AutoCreative launches (fully or to a segment), keep:
+
+| Item | Value |
+|---|---|
+| Holdout share | **{{ho_share}}** of eligible viewers stay on human creatives (hash-assigned with a new salt, so it is independent of this test's assignment) |
+| Duration | at least **{{ho_weeks}} weeks**; extend if the weekly lift has not flattened |
+| Steady-state window | weeks {{ho_window_start}}–{{ho_window_end}}, excluding the first {{ho_burn_in}} weeks as the novelty period |
+| Primary metric | conversion rate over the window (same definition as §2), with the same SRM, guardrail and analysis plan |
+| Illustrative size | {{ho_population}} launched viewers → {{ho_n_holdout}} holdout vs {{ho_n_launched}} launched |
+| Power | relative MDE **{{ho_mde}}**; power at +{{mde_rel}} = **{{ho_power}}** |
+
+**Decision use.**
+- If the holdout's steady-state lift CI falls below break-even ({{break_even}}), roll back or restrict the launch.
+- If it confirms the lift, the holdout is released after the window.
+- The holdout's cost (forgone lift on {{ho_share}} of traffic) is the price of knowing the long-run effect. That price is small relative to the risk of a launch justified only by novelty.
+
+## 11. Analysis plan (executed in M3–M4)
 
 1. SRM and balance checks first. Stop if SRM fails.
 2. Assumption checks: CLT justifies z/Welch at this N, Levene's test supports Welch over Student, and heavy-tailed metrics are compared using Welch, Mann-Whitney and bootstrap.
