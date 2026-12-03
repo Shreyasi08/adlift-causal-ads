@@ -63,6 +63,7 @@ uplift:                               # M5 heterogeneous effects + targeting
   learners: [s, t, x, causal_forest]
   outcome: converted                  # estimand: CATE on P(>=1 conversion in 4 weeks), absolute
   train_n: 1000000                    # stratified (treatment x device) training subsample
+  val_n: 1000000                      # disjoint validation viewers: learner + fraction choice
   test_n: 1000000                     # disjoint held-out viewers for all evaluation
   stratify_by: [treatment, device]
   categorical_features: [device, age_bucket, country, content_affinity]

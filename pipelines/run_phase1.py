@@ -22,6 +22,7 @@ import pandas as pd
 from adlift.analysis.novelty import decay_curve, run_novelty, strip_private
 from adlift.analysis.uplift_criteo import run_uplift_criteo
 from adlift.analysis.uplift_sim import run_uplift_sim
+from adlift.analysis.uplift_summary import uplift_worth_it
 from adlift.analysis.viewer_ab import key_results_table, run_viewer_ab, srm_checks
 from adlift.config import load_config
 from adlift.data.criteo import criteo_source, load_criteo
@@ -51,6 +52,7 @@ from adlift.viz.uplift_plots import (
     calibration_plot,
     exposure_effects_plot,
     importance_plot,
+    policy_comparison_plot,
     profit_curve_plot,
     qini_plot,
     segment_cate_plot,
@@ -62,9 +64,12 @@ UPLIFT_RESULTS = OUTPUTS_DIR / "uplift_results.json"
 
 
 def _update_uplift_json(key: str, value: dict) -> None:
-    """Write one section of the shared uplift results file, keeping the others."""
+    """Write one section of the shared uplift results file, keeping the others, and refresh
+    the 'when is uplift worth it' summary whenever both sections are present."""
     data = json.loads(UPLIFT_RESULTS.read_text()) if UPLIFT_RESULTS.exists() else {}
-    data[key] = value
+    data[key] = json.loads(json.dumps(value, default=float))
+    if "simulated" in data and "criteo" in data:
+        data["summary"] = uplift_worth_it(data["simulated"], data["criteo"])
     write_json(data, UPLIFT_RESULTS)
 
 
@@ -425,6 +430,18 @@ def run_m5a() -> dict:
         ),
         "m5_policy_profit",
     )
+    rule_share = true_rows[rule]["true_profit_per_viewer"] / oracle["true_profit_per_viewer"]
+    ml = next(r for r in tc["policy_rows"] if r["kind"] == "model_top_validation")
+    ml_share = ml["true_profit_per_viewer"] / oracle["true_profit_per_viewer"]
+    save_figure(
+        policy_comparison_plot(
+            pol["rows"],
+            tc["policy_rows"],
+            f"Simple rule earns {rule_share:.0%} of oracle profit; "
+            f"validation-tuned ML targeting {ml_share:.0%}",
+        ),
+        "m5_policy_comparison",
+    )
     out = strip_private(res)
     _update_uplift_json("simulated", out)
     return out
@@ -439,6 +456,7 @@ def _print_m5a_summary(res: dict) -> None:
             {
                 "model": m["label"],
                 "qini": m["qini_coefficient"],
+                "val_qini": m["validation_qini_coefficient"],
                 "qini_ci": f"[{m['qini_ci']['ci_low']:.2e}, {m['qini_ci']['ci_high']:.2e}]",
                 "qini/oracle": tc["models"][k]["qini_share_of_oracle"],
                 "auuc": m["auuc"],
@@ -468,7 +486,7 @@ def run_m5b() -> dict:
     """Criteo: ATE, exposure, best-2 learners from M5a; figures; JSON section."""
     acfg = load_config("analysis_config")
     sim = json.loads(UPLIFT_RESULTS.read_text())["simulated"]
-    ranked = sorted(sim["models"], key=lambda k: -sim["models"][k]["qini_coefficient"])
+    ranked = sorted(sim["models"], key=lambda k: -sim["models"][k]["validation_qini_coefficient"])
     learners = ranked[:2]
     t0 = time.perf_counter()
     df = load_criteo()

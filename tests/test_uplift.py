@@ -186,3 +186,29 @@ def test_exposure_iv_recovers_effect_on_exposed():
     assert lo < 0.01 < hi
     # The naive exposed-vs-control comparison is badly biased by selection.
     assert out["naive_exposed_vs_control_abs"] > 0.03
+
+
+def test_train_val_test_split_is_disjoint_and_stratified():
+    from adlift.analysis.uplift_sim import train_val_test_split_viewers
+
+    rng = np.random.default_rng(9)
+    n = 50_000
+    v = pd.DataFrame(
+        {
+            "viewer_id": np.arange(n),
+            "treatment": (rng.random(n) < 0.5).astype(int),
+            "device": rng.choice(["mobile", "desktop", "ctv"], n, p=[0.6, 0.25, 0.15]),
+        }
+    )
+    ucfg = {
+        "seed": 1,
+        "train_n": 20_000,
+        "val_n": 10_000,
+        "test_n": 10_000,
+        "stratify_by": ["treatment", "device"],
+    }
+    tr, va, te = train_val_test_split_viewers(v, ucfg)
+    ids = [set(x["viewer_id"]) for x in (tr, va, te)]
+    assert not (ids[0] & ids[1]) and not (ids[0] & ids[2]) and not (ids[1] & ids[2])
+    for part in (tr, va, te):
+        assert (part["device"] == "ctv").mean() == pytest.approx(0.15, abs=0.01)

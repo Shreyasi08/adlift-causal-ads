@@ -283,3 +283,87 @@ def exposure_effects_plot(exposure: dict[str, Any], title: str) -> Figure:
     fig.suptitle(title, x=0.01, ha="left")
     fig.tight_layout()
     return fig
+
+
+def policy_comparison_plot(
+    est_rows: list[dict[str, Any]], true_rows: list[dict[str, Any]], title: str, scale: float = 1e6
+) -> Figure:
+    """True profit per policy (bars) with the held-out estimate and 95% CI (dots)."""
+    apply_style()
+    est = {r["policy"]: r for r in est_rows}
+    rows = [r for r in true_rows if r.get("kind") != "baseline" or r["policy"] == "treat all"]
+    fig, ax = plt.subplots(figsize=(9, 0.62 * len(rows) + 1.6))
+    y = np.arange(len(rows))[::-1]
+    colors = {
+        "baseline": REFERENCE,
+        "rule": SERIES[2],
+        "model_threshold": SERIES[0],
+        "model_top_validation": SERIES[0],
+        "model_top_test_cautionary": "#c9c9c9",
+        "oracle": "#1a1a1a",
+    }
+    short = {
+        "baseline": "Treat all",
+        "rule": "Rule: all except CTV",
+        "model_threshold": "ML: treat if τ̂ × value > cost",
+        "model_top_validation": "ML: top-f, f chosen on validation",
+        "model_top_test_cautionary": "ML: top-f, f chosen on test (winner's curse)",
+        "oracle": "Oracle (true τ, simulation only)",
+    }
+    for yi, r in zip(y, rows, strict=True):
+        k = r.get("kind") or "baseline"
+        ax.barh(
+            yi,
+            r["true_profit_per_viewer"] * scale,
+            color=colors[k],
+            height=0.55,
+            hatch="//" if k == "model_top_test_cautionary" else None,
+            edgecolor="white",
+        )
+        ax.text(
+            r["true_profit_per_viewer"] * scale + 150,
+            yi + 0.18,
+            f"${r['true_profit_per_viewer'] * scale:,.0f}",
+            va="center",
+            fontsize=8,
+        )
+        if r["policy"] in est:
+            e = est[r["policy"]]
+            v, se = e["profit_per_viewer"] * scale, e["se"] * scale
+            ax.errorbar(
+                v,
+                yi - 0.12,
+                xerr=1.96 * se,
+                fmt="o",
+                color=SERIES[1],
+                ms=5,
+                mec="white",
+                elinewidth=1.2,
+                label="_est",
+            )
+    ax.set_yticks(y, [short.get(r.get("kind") or "baseline", r["policy"]) for r in rows])
+    ax.axvline(0, color=REFERENCE, lw=1)
+    ax.set_xlabel("Incremental profit per 1M viewers, 4 weeks (USD)")
+    from matplotlib.lines import Line2D
+    from matplotlib.patches import Patch
+
+    ax.legend(
+        handles=[
+            Patch(color=REFERENCE, label="true profit (bar; color = policy type)"),
+            Line2D(
+                [],
+                [],
+                marker="o",
+                color=SERIES[1],
+                ls="none",
+                label="estimate on held-out A/B data (95% CI)",
+            ),
+        ],
+        loc="upper center",
+        bbox_to_anchor=(0.5, -0.16),
+        ncol=2,
+        fontsize=8,
+    )
+    ax.set_title(title)
+    fig.tight_layout()
+    return fig

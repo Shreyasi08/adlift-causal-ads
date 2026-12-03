@@ -145,7 +145,7 @@ def run_uplift_criteo(
         "n_test": len(test),
         "train_treated_share": float(ttr.mean()),
         "learners": learners,
-        "learner_selection": "two highest Qini coefficients in M5a (simulated data)",
+        "learner_selection": "two highest validation-set Qini coefficients in M5a (simulated data)",
         "models": models,
         "random": {
             "qini_coefficient": rand["qini_coefficient"],

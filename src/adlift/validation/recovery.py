@@ -365,6 +365,7 @@ def uplift_truth_check(res: dict[str, Any], tau_true: np.ndarray, n_points: int)
     rows = [
         {
             "policy": r["policy"],
+            "kind": r.get("kind"),
             "true_profit_per_viewer": true_policy_profit(pi, tau_true, value, cost),
         }
         for r, pi in zip(pol["rows"], res["_policies"].values(), strict=True)
@@ -372,6 +373,7 @@ def uplift_truth_check(res: dict[str, Any], tau_true: np.ndarray, n_points: int)
     rows.append(
         {
             "policy": "oracle: treat if true tau x value > cost",
+            "kind": "oracle",
             "true_profit_per_viewer": true_policy_profit(oracle_pi, tau_true, value, cost),
             "share_targeted": float(oracle_pi.mean()),
         }
