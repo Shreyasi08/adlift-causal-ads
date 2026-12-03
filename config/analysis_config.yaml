@@ -4,22 +4,31 @@ power: 0.80
 two_sided: true
 bootstrap: {n_resamples: 2000, seed: 20260102}
 
-primary_metric: conversion_rate
+srm_alpha: 0.001                      # SRM chi-square threshold (strict: SRM invalidates the test)
+
+primary_metric: conversion_rate       # P(viewer has >=1 conversion during the 4-week test)
 secondary_metrics: [ctr, vtr]
 guardrails:
   skip_rate:                {max_abs_increase: 0.01}
   organic_watch_minutes:    {max_rel_decrease: 0.01}
   negative_feedback_per_1k: {max_rel_increase: 0.05}
-multiple_testing: {secondary: holm}
+multiple_testing: {secondary: holm, guardrails: holm}
 
 min_practical_lift_conversion: 0.02   # +2% relative
 planned_weeks: 4
 preregistered_segments: [device, is_new_viewer]
 
+design:                               # M2 power analysis -> sim_config viewers.n_viewers
+  cuped_covariates: [pre_converted, pre_ad_clicks, pre_impressions, pre_watch_minutes]
+  sample_size_buffer: 0.05            # +5% for SRM exclusions / bot filtering / attrition
+  round_up_to: 100000
+  mde_curve_n_total: [250000, 8000000]
+  max_duration_weeks: 8
+
 economics:                            # illustrative
   revenue_per_conversion: 12.0        # platform revenue per incremental conversion (USD)
-  ai_cost_per_creative: 0.50
-  creatives_per_viewer_week: 0.02
+  ai_cost_per_creative: 0.50          # generation cost per AI creative variant
+  impressions_per_creative: 50000     # a variant is served ~50k times before rotation
   ai_serving_cost_per_1k_impressions: 0.05
 
 decision_rule: lower_bound_95ci_incremental_profit_gt_0_and_guardrails_pass

@@ -1,4 +1,4 @@
-.PHONY: setup sim analyze report dashboard all test lint
+.PHONY: setup sim design analyze report dashboard all test lint
 PY = uv run python
 
 setup:
@@ -6,6 +6,9 @@ setup:
 
 sim:
 	$(PY) pipelines/run_simulation.py
+
+design:
+	$(PY) pipelines/run_design.py
 
 analyze:
 	$(PY) pipelines/run_phase1.py
@@ -16,7 +19,7 @@ report:
 dashboard:
 	uv run streamlit run dashboard/app.py
 
-all: sim analyze report
+all: sim design analyze report
 
 test:
 	uv run pytest -q

@@ -113,3 +113,14 @@ The alternative would be fatigue that also drives the steady state toward zero o
 - Fatigue uses *expected* cumulative exposures (mᵢ·(t−1)) so that τ(x, t) is a deterministic function of covariates. Realised exposures still vary, and they correlate with the expected values for the M4 exposure-bucket analysis.
 - The same heterogeneity shape h(x) governs both the novelty and steady-state effects.
 - No interference between viewers (SUTVA holds here). Auction interference is studied separately in Phase 3.
+
+## 8. Analysis-side cost assumptions (`config/analysis_config.yaml`, illustrative)
+
+| Parameter | Value | Rationale |
+|---|---|---|
+| `revenue_per_conversion` | $12 | Platform revenue attributable to one incremental advertiser conversion. |
+| `ai_serving_cost_per_1k_impressions` | $0.05 | Extra inference and transcoding cost of serving AI variants. |
+| `ai_cost_per_creative` | $0.50 | Generation cost per AI creative variant. |
+| `impressions_per_creative` | 50,000 | A variant is served about this many times before rotation, so generation adds ≈ $0.01 per 1k impressions. |
+
+Replaces M0's `creatives_per_viewer_week: 0.02`. That parameter charged $0.01 per viewer-week, about five times the steady-state incremental revenue per viewer-week (≈ 0.00016 conversions × $12 ≈ $0.002). It would have made launch unprofitable in every scenario regardless of the experiment. Creative cost scales with impressions served, not with viewers, so it is now amortised per impression. Total AI cost is ≈ $0.06 per 1k impressions.

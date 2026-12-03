@@ -1,0 +1,107 @@
+{
+  "design_inputs": {
+    "n_control_viewers": 1650342,
+    "p0_primary": 0.024994213320632935,
+    "p0_weekly": 0.006357015697352427,
+    "cumulative_conversion_by_week": [
+      0.006395644054383879,
+      0.012707063142063888,
+      0.01889487148724325,
+      0.024994213320632935
+    ],
+    "cuped_covariates": [
+      "pre_converted",
+      "pre_ad_clicks",
+      "pre_impressions",
+      "pre_watch_minutes"
+    ],
+    "cuped_r2_primary": 0.0027024645681353876,
+    "cuped_r2_primary_by_covariate": {
+      "pre_converted": 0.0004650509518355772,
+      "pre_ad_clicks": 0.0012267241640232518,
+      "pre_impressions": 0.000940239232420037,
+      "pre_watch_minutes": 0.0014688668070462763
+    },
+    "cuped_r2_organic_minutes": 0.7877123337218238
+  },
+  "power_analysis": {
+    "alpha": 0.05,
+    "power": 0.8,
+    "two_sided": true,
+    "min_practical_lift": 0.02,
+    "p0": 0.024994213320632935,
+    "absolute_mde": 0.0004998842664126587,
+    "cuped_r2": 0.0027024645681353876,
+    "n_per_arm_unadjusted": 1545804,
+    "n_total_unadjusted": 3091608,
+    "n_per_arm_cuped": 1541627,
+    "n_total_cuped": 3083254,
+    "cuped_sample_size_saving": 0.002702153701245491,
+    "buffer": 0.05,
+    "n_total_recommended": 3300000,
+    "mde_at_recommended_unadjusted": 0.01935520120576176,
+    "mde_at_recommended_cuped": 0.019328907619572747,
+    "power_at_recommended_cuped": 0.8259868898501316
+  },
+  "weeks_needed_at_recommended_n": 4,
+  "mde_by_duration": [
+    {
+      "weeks": 1,
+      "p0": 0.006395644054383864,
+      "extrapolated": false,
+      "mde_unadjusted": 0.038813929976323464,
+      "mde_cuped": 0.038760947641694604
+    },
+    {
+      "weeks": 2,
+      "p0": 0.012707063142063935,
+      "extrapolated": false,
+      "mde_unadjusted": 0.027370966261532424,
+      "mde_cuped": 0.027333708910720653
+    },
+    {
+      "weeks": 3,
+      "p0": 0.018894871487243226,
+      "extrapolated": false,
+      "mde_unadjusted": 0.02234746700405092,
+      "mde_cuped": 0.022317085658574758
+    },
+    {
+      "weeks": 4,
+      "p0": 0.024994213320632896,
+      "extrapolated": false,
+      "mde_unadjusted": 0.019355201205761667,
+      "mde_cuped": 0.019328907619572806
+    },
+    {
+      "weeks": 5,
+      "p0": 0.031055636719270363,
+      "extrapolated": true,
+      "mde_unadjusted": 0.01730077926088313,
+      "mde_cuped": 0.0172772887886516
+    },
+    {
+      "weeks": 6,
+      "p0": 0.03707937741476952,
+      "extrapolated": true,
+      "mde_unadjusted": 0.015777773868646122,
+      "mde_cuped": 0.015756359614736194
+    },
+    {
+      "weeks": 7,
+      "p0": 0.04306566967324621,
+      "extrapolated": true,
+      "mde_unadjusted": 0.014590119919806582,
+      "mde_cuped": 0.01457032364647226
+    },
+    {
+      "weeks": 8,
+      "p0": 0.049014746304428924,
+      "extrapolated": true,
+      "mde_unadjusted": 0.013630080423286492,
+      "mde_cuped": 0.013611591355356499
+    }
+  ],
+  "configured_n_viewers": 3300000,
+  "configured_meets_requirement": true
+}

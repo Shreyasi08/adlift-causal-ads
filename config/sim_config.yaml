@@ -3,7 +3,7 @@ seed: 20260101
 
 # ---------------- Phase 1: viewer-level experiment (PRD §7.1) ----------------
 viewers:
-  n_viewers: 500000           # set from the M2 power analysis (see reports/experiment_design.md)
+  n_viewers: 3300000          # M2 recommended n (CUPED requirement + 5% buffer); see reports/experiment_design.md
   n_weeks: 4
   pre_period_weeks: 4
   assignment: {treatment_share: 0.5, method: hash}
