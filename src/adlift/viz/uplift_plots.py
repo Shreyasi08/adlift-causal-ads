@@ -21,6 +21,8 @@ def qini_plot(
     scale: float = 1e4,
     unit: str = "per 10k treated",
     random: dict[str, Any] | None = None,
+    outcome_label: str = "conversions",
+    unit_label: str = "Viewers",
 ) -> Figure:
     """Qini curves per model vs random targeting (and the oracle ranking if known)."""
     apply_style()
@@ -52,8 +54,8 @@ def qini_plot(
                 f"{ci['ci_high'] * scale:.2f}])"
             )
         ax.plot([0, 100], [0, end], color=REFERENCE, lw=1.5, ls=":", label=lab)
-    ax.set_xlabel("Viewers targeted, ranked by predicted uplift (%)")
-    ax.set_ylabel(f"Cumulative incremental conversions ({unit})")
+    ax.set_xlabel(f"{unit_label} targeted, ranked by predicted uplift (%)")
+    ax.set_ylabel(f"Cumulative incremental {outcome_label} ({unit})")
     ax.set_title(title)
     ax.legend(loc="upper center", bbox_to_anchor=(0.5, -0.16), ncol=2, fontsize=8)
     fig.tight_layout()

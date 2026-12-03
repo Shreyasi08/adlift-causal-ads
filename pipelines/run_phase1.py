@@ -504,6 +504,8 @@ def run_m5b() -> dict:
                 else "is not separable from random"
             ),
             random=up["random"],
+            outcome_label=f"{up['outcome']}s",
+            unit_label="Users",
         ),
         "m5_criteo_qini",
     )
