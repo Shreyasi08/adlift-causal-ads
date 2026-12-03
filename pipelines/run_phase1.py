@@ -43,6 +43,7 @@ from adlift.viz.plots import (
     lambda_sensitivity_plot,
     segment_decay_plot,
     segment_forest_plot,
+    segment_guardrail_plot,
     tau_inf_histogram,
     variance_reduction_plot,
     weekly_decay_plot,
@@ -89,6 +90,23 @@ def srm_interpretation(srm: dict) -> str:
         for d in failing
     )
     return f"{overall}; the per-device check pinpoints the source: {src}."
+
+
+def _guardrail_title(seg: dict) -> str:
+    """Data-driven title for the segment guardrail chart."""
+    rows = {(r["device"], r["guardrail"]): r for r in seg["rows"]}
+    if not seg["confirmed_breaches"]:
+        return "No device breaches a guardrail"
+    parts = []
+    for b in seg["confirmed_breaches"]:
+        dev, g = b.split(":")
+        r = rows[(dev, g)]
+        unit = " pp" if r["scale"] == "absolute" else "%"
+        parts.append(
+            f"{dev.upper() if dev == 'ctv' else dev} {g.replace('_', ' ')} "
+            f"{r['estimate'] * 100:+.1f}{unit} vs {r['threshold'] * 100:+.0f}{unit} threshold"
+        )
+    return "Confirmed guardrail breach: " + "; ".join(parts)
 
 
 def run_m3(skip_coverage: bool = False) -> dict:
@@ -149,6 +167,12 @@ def run_m3(skip_coverage: bool = False) -> dict:
         "m3_segment_forest",
     )
     save_figure(variance_reduction_plot(res["variance_reduction"]), "m3_variance_reduction")
+    save_figure(
+        segment_guardrail_plot(
+            res["segment_guardrails"], _guardrail_title(res["segment_guardrails"])
+        ),
+        "m3_segment_guardrails",
+    )
     save_figure(coverage_plot(pd.DataFrame(res["coverage"]["summary"])), "m3_coverage")
 
     res["key_results"] = key_results_table(res).to_dict(orient="records")

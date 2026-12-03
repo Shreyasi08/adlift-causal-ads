@@ -14,7 +14,7 @@ analyze:
 	$(PY) pipelines/run_phase1.py
 
 report:
-	@echo "report: implemented in M6/M7"
+	$(PY) pipelines/run_report.py
 
 dashboard:
 	uv run streamlit run dashboard/app.py

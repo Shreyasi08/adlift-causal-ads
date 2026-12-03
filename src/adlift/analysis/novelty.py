@@ -388,6 +388,43 @@ def decision_inputs(
     }
 
 
+def steady_state_profit(
+    rows: list[dict[str, Any]], viewers: pd.DataFrame, acfg: dict[str, Any]
+) -> dict[str, Any]:
+    """Steady-state incremental profit per 1M treated viewers (4-week window) for each fixed
+    lambda in the sensitivity grid, plus the range over the grid.
+
+    profit = (tau_inf * control conversions per viewer * revenue - AI cost per viewer) * 1e6,
+    the same approximation as the break-even calculation.
+    """
+    econ = acfg["economics"]
+    t = viewers["treatment"].to_numpy() == 1
+    c0 = float(viewers.loc[~t, "conversions"].mean())
+    cost = ai_cost_per_viewer(float(viewers.loc[t, "impressions"].mean()), econ)
+
+    def prof(tau: float) -> float:
+        return (tau * c0 * econ["revenue_per_conversion"] - cost) * 1e6
+
+    out = [
+        {
+            "lambda": r["lambda"],
+            "profit": prof(r["tau_inf"]),
+            "profit_ci_low": prof(r["tau_inf_ci_low"]),
+            "profit_ci_high": prof(r["tau_inf_ci_high"]),
+        }
+        for r in rows
+    ]
+    return {
+        "per_1m_treated_viewers_4wk_usd": out,
+        "profit_min": min(r["profit"] for r in out),
+        "profit_max": max(r["profit"] for r in out),
+        "profit_ci_low_min": min(r["profit_ci_low"] for r in out),
+        "profit_ci_high_max": max(r["profit_ci_high"] for r in out),
+        "control_conversions_per_viewer_4wk": c0,
+        "ai_cost_per_treated_viewer_4wk": cost,
+    }
+
+
 def holdout_resolution(
     tau_inf_ci: tuple[float, float], p0: float, acfg: dict[str, Any], tau_assumed: float
 ) -> dict[str, Any]:
@@ -476,9 +513,43 @@ def run_novelty(viewers: pd.DataFrame, panel: pd.DataFrame, acfg: dict[str, Any]
             fixed_lambda=overall["fit"]["lambda"],
             thresholds=thresholds,
         )
+    # Launch population (everyone except the excluded segments): steady state + profit range.
+    launch = None
+    if "launch_exclude" in ncfg:
+        keep = np.ones(len(viewers), bool)
+        for col, levels in ncfg["launch_exclude"].items():
+            keep &= ~viewers[col].astype(str).isin(levels).to_numpy()
+        lv = viewers.loc[keep]
+        lctrl = lv.loc[lv["treatment"] == 0]
+        be_l = break_even_relative_lift(
+            float(lctrl["conversions"].mean()),
+            float(lctrl["impressions"].mean()),
+            acfg["economics"],
+        )
+        th_l = {**thresholds, "break_even": be_l}
+        la = decay_analysis(
+            y[keep],
+            t[keep],
+            ncfg,
+            alpha,
+            seed_offset=len(ncfg["segments"]) + 1,
+            fixed_lambda=overall["fit"]["lambda"],
+            thresholds=th_l,
+        )
+        lw = welch_test(conv[t & keep], conv[~t & keep], "converted", alpha).to_dict()
+        launch = {
+            "definition": "all viewers except "
+            + ", ".join(f"{c} in {v}" for c, v in ncfg["launch_exclude"].items()),
+            "share_of_viewers": float(keep.mean()),
+            "break_even_lift": be_l,
+            "naive_4wk": lw,
+            **{k: v for k, v in la.items() if k != "_boot"},
+            "steady_state_profit": steady_state_profit(la["lambda_sensitivity"], lv, acfg),
+        }
     res = {
         "n_viewers": len(viewers),
         "overall": overall,
+        "launch_population": launch,
         "naive_4wk": naive,
         "comparison": comparison,
         "naive_vs_fitted_overstatement_pp": naive["rel_effect"] - overall["fit"]["tau_inf"],
@@ -493,6 +564,7 @@ def run_novelty(viewers: pd.DataFrame, panel: pd.DataFrame, acfg: dict[str, Any]
         "segments": segments,
         "segment_column": seg_col,
     }
+    res["steady_state_profit"] = steady_state_profit(overall["lambda_sensitivity"], viewers, acfg)
     res["holdout"] = holdout_resolution(
         (bs["ci_low"], bs["ci_high"]),
         float(ctrl["converted"].mean()),

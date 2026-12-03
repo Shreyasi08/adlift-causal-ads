@@ -542,3 +542,47 @@ def lambda_sensitivity_plot(
     )
     fig.tight_layout(rect=(0, 0.06, 1, 1))
     return fig
+
+
+def segment_guardrail_plot(seg: dict[str, Any], title: str) -> Figure:
+    """Device x guardrail effects (95% CI) vs non-inferiority thresholds; status by marker."""
+    apply_style()
+    df = pd.DataFrame(seg["rows"])
+    guards = list(dict.fromkeys(df["guardrail"]))
+    names = {
+        "skip_rate": "Skip rate (pp, absolute)",
+        "organic_watch_minutes": "Organic watch minutes (% change)",
+        "negative_feedback_per_1k": "Negative feedback per 1k (% change)",
+    }
+    marker = {"pass": "o", "inconclusive": "s", "breach": "X"}
+    color = {"pass": SERIES[0], "inconclusive": SERIES[3], "breach": SERIES[7]}
+    fig, axes = plt.subplots(1, len(guards), figsize=(4.4 * len(guards), 3.4), sharey=True)
+    for ax, g in zip(np.atleast_1d(axes), guards, strict=True):
+        d = df[df["guardrail"] == g].reset_index(drop=True)
+        yy = np.arange(len(d))[::-1]
+        for yi, r in zip(yy, d.itertuples(), strict=True):
+            st = r.status if r.status in marker else ("breach" if "breach" in r.status else "pass")
+            ax.errorbar(
+                r.estimate * 100,
+                yi,
+                xerr=[[(r.estimate - r.ci_low) * 100], [(r.ci_high - r.estimate) * 100]],
+                fmt=marker[st],
+                color=color[st],
+                ms=8,
+                mec="white",
+                elinewidth=2,
+            )
+        thr = d["threshold"].iloc[0] * 100
+        ax.axvline(thr, color=REFERENCE, ls="--", lw=1.2, label="non-inferiority threshold")
+        ax.axvline(0, color=REFERENCE, lw=1)
+        ax.set_yticks(yy, [s.upper() if s == "ctv" else s.capitalize() for s in d["device"]])
+        ax.set_title(names.get(g, g), fontsize=10)
+        ax.set_xlabel("Treatment - control")
+    handles = [
+        Line2D([], [], marker=marker[k], color=color[k], ls="none", ms=8, label=k)
+        for k in ("pass", "inconclusive", "breach")
+    ] + [Line2D([], [], color=REFERENCE, ls="--", label="threshold (harmful side)")]
+    fig.legend(handles=handles, loc="lower center", ncol=4, fontsize=8, bbox_to_anchor=(0.5, -0.05))
+    fig.suptitle(title, x=0.01, ha="left")
+    fig.tight_layout(rect=(0, 0.06, 1, 1))
+    return fig
