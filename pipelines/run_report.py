@@ -64,6 +64,7 @@ def claim_checks(raw: dict[str, Any], out: dict[str, Any]) -> list[tuple[str, bo
             == "inconclusive",
         ),
         ("mobile lift CI above zero", raw["mobile_lift_lo"] > 0),
+        ("mobile benefits most (CI above desktop's)", raw["mobile_lift_lo"] > raw["desk_lift_hi"]),
         ("desktop lift CI includes zero", raw["desk_lift_lo"] < 0 < raw["desk_lift_hi"]),
         (
             "rule beats treat-all and both ML policies (true profit)",
