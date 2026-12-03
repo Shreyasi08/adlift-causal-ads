@@ -475,3 +475,70 @@ def exposure_plot(exposure: dict[str, Any]) -> Figure:
     )
     fig.tight_layout()
     return fig
+
+
+def lambda_sensitivity_plot(
+    panels: dict[str, list[dict[str, Any]]],
+    true_lambda: dict[str, float] | None,
+    true_tau_inf: dict[str, float] | None,
+    fitted_lambda: float,
+    break_even: float,
+    min_practical: float,
+) -> Figure:
+    """tau_inf (95% bootstrap CI) as a function of a fixed decay rate, one panel per population."""
+    apply_style()
+    names = list(panels)
+    fig, axes = plt.subplots(1, len(names), figsize=(5.0 * len(names), 4.2))
+    axes = np.atleast_1d(axes)
+    for ax, name in zip(axes, names, strict=True):
+        df = pd.DataFrame(panels[name])
+        ax.fill_between(
+            df["lambda"],
+            df["tau_inf_ci_low"] * 100,
+            df["tau_inf_ci_high"] * 100,
+            color=SERIES[0],
+            alpha=0.15,
+            lw=0,
+            label="95% bootstrap CI",
+        )
+        ax.plot(df["lambda"], df["tau_inf"] * 100, color=SERIES[0], lw=2, label="τ∞ given λ")
+        ax.axvline(
+            fitted_lambda, color=SERIES[0], lw=1, ls=":", label=f"fitted λ ({fitted_lambda:.2f})"
+        )
+        if true_lambda and name in true_lambda:
+            ax.axvline(
+                true_lambda[name],
+                color=SERIES[1],
+                lw=1.5,
+                ls="-.",
+                label="true λ (simulation)",
+            )
+        if true_tau_inf and name in true_tau_inf:
+            ax.plot(
+                [true_lambda[name]] if true_lambda else [],
+                [true_tau_inf[name] * 100] if true_lambda else [],
+                "D",
+                color=SERIES[1],
+                ms=7,
+                mec="white",
+                label="true τ∞ at true λ",
+                zorder=4,
+            )
+        _ref_lines(ax, break_even, min_practical)
+        lo, hi = df["tau_inf"].min(), df["tau_inf"].max()
+        label = name.upper() if name == "ctv" else name.capitalize()
+        ax.set_title(f"{label}: τ∞ spans {lo:+.1%} to {hi:+.1%} over λ grid")
+        ax.set_xlabel("Fixed decay rate λ (per week)")
+    axes[0].set_ylabel("Steady-state relative lift τ∞ (%)")
+    first = pd.DataFrame(panels[names[0]])
+    handles, labels = axes[0].get_legend_handles_labels()
+    fig.legend(handles, labels, loc="lower center", ncol=4, fontsize=8, bbox_to_anchor=(0.5, -0.08))
+    fig.suptitle(
+        f"With λ fixed anywhere in [{first['lambda'].min():.1f}, {first['lambda'].max():.1f}], "
+        f"{names[0]} τ∞ stays between {first['tau_inf'].min():+.1%} and "
+        f"{first['tau_inf'].max():+.1%} (lowest CI bound {first['tau_inf_ci_low'].min():+.1%})",
+        x=0.01,
+        ha="left",
+    )
+    fig.tight_layout(rect=(0, 0.06, 1, 1))
+    return fig

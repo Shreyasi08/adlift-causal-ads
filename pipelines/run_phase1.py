@@ -32,6 +32,7 @@ from adlift.validation.recovery import (
 from adlift.viz.plots import (
     coverage_plot,
     exposure_plot,
+    lambda_sensitivity_plot,
     segment_decay_plot,
     segment_forest_plot,
     tau_inf_histogram,
@@ -241,6 +242,20 @@ def run_m4() -> dict:
         "m4_tau_inf_bootstrap",
     )
     save_figure(exposure_plot(res["exposure"]), "m4_exposure")
+    tc = res["truth_check"]
+    panels = {"pooled": o["lambda_sensitivity"]} | {
+        k: s["lambda_sensitivity"] for k, s in res["segments"].items()
+    }
+    true_lam = {"pooled": tc["lambda"]["true_lambda"]["anchored"]} | {
+        k: v["true_lambda"]["anchored"] for k, v in tc["segments"].items()
+    }
+    true_ss = {"pooled": truth["overall"]["steady_state"]} | {
+        k: v["steady_state"] for k, v in truth["segments"].items()
+    }
+    save_figure(
+        lambda_sensitivity_plot(panels, true_lam, true_ss, f["lambda"], be, mpl),
+        "m4_lambda_sensitivity",
+    )
     save_figure(segment_decay_plot(res["segments"], truth["segments"], be, mpl), "m4_segment_decay")
     out = strip_private(res)
     write_json(out, NOVELTY_RESULTS)
@@ -251,7 +266,21 @@ def _print_m4_summary(res: dict) -> None:
     pd.set_option("display.width", 200)
     tc = res["truth_check"]
     print("\n== Steady-state comparison ==")
-    print(pd.DataFrame(tc["comparison"]).to_string(index=False))
+    cols = [
+        "estimate",
+        "value",
+        "ci_low",
+        "ci_high",
+        "target_estimand",
+        "own_estimand_truth",
+        "covers_own_estimand",
+        "covers_steady_state",
+        "error_vs_steady_state_pp",
+    ]
+    print(pd.DataFrame(tc["comparison"])[cols].to_string(index=False))
+    print(f"\n== Lambda == {tc['lambda']}")
+    ss = res["overall"]["lambda_sensitivity_summary"]
+    print(f"Pooled sensitivity over lambda {ss['lambda_range']}: {ss}")
     print(
         f"Naive overstates true steady state by {tc['naive_overstatement_vs_truth_pp']:.2f} pp "
         f"({tc['naive_overstatement_vs_truth_rel']:.0%})"

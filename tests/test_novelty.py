@@ -96,3 +96,28 @@ def test_holdout_resolution_halfwidth():
 
 def test_strip_private():
     assert strip_private({"a": 1, "_b": 2, "c": [{"_d": 1, "e": 2}]}) == {"a": 1, "c": [{"e": 2}]}
+
+
+def test_lambda_sensitivity_recovers_tau_inf_at_true_lambda():
+    from adlift.analysis.novelty import lambda_sensitivity, sensitivity_summary
+
+    weeks = np.arange(1, 5)
+    lifts = decay_curve(weeks, 0.025, 0.06, 1.0)
+    se = np.full(4, 0.01)
+    boot = lifts + np.random.default_rng(1).normal(0, 0.01, (400, 4))
+    rows = lambda_sensitivity(lifts, se, boot, np.array([0.5, 1.0, 2.0]), {"zero": 0.0}, 0.05)
+    at_true = rows[1]
+    assert at_true["tau_inf"] == pytest.approx(0.025, abs=1e-10)
+    assert at_true["tau_inf_ci_low"] < 0.025 < at_true["tau_inf_ci_high"]
+    assert 0 <= at_true["p_tau_inf_gt"]["zero"] <= 1
+    summ = sensitivity_summary(rows, (0.5, 2.0))
+    assert summ["tau_inf_min"] <= 0.025 <= summ["tau_inf_max"]
+
+
+def test_implied_true_lambda_exact_curve():
+    from adlift.validation.recovery import implied_true_lambda
+
+    w = decay_curve(np.arange(1, 5), 0.025, 0.06, 0.95)
+    out = implied_true_lambda(list(w), 0.025)
+    assert out["anchored"] == pytest.approx(0.95, abs=1e-4)
+    assert out["free"] == pytest.approx(0.95, abs=1e-3)

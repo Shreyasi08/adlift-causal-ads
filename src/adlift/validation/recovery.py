@@ -12,8 +12,10 @@ from typing import Any
 
 import numpy as np
 import pandas as pd
+from scipy.optimize import least_squares
 from scipy.stats import norm
 
+from adlift.analysis.novelty import decay_curve, fit_decay
 from adlift.simulate.ground_truth import GROUND_TRUTH_DIR
 from adlift.simulate.viewers import simulate_viewer_experiment
 from adlift.stats.ab_test import welch_test
@@ -205,44 +207,90 @@ def load_true_decay(segment_column: str, segments: list[str]) -> dict[str, Any]:
     return out
 
 
-def novelty_truth_check(res: dict[str, Any], truth: dict[str, Any]) -> dict[str, Any]:
-    """Compare M4 estimates with the true steady state and weekly effects."""
-    ss = truth["overall"]["steady_state"]
-    rows = [
-        {
-            **r,
-            "truth_steady_state": ss,
-            "covers_truth": _covers(r["ci_low"], r["ci_high"], ss),
-            "error_vs_steady_state_pp": (r["value"] - ss) * 100,
-        }
-        for r in res["comparison"]
-    ]
-    rows.append(
-        {
-            "estimate": "truth: steady-state lift",
-            "value": ss,
-            "ci_low": None,
-            "ci_high": None,
-            "truth_steady_state": ss,
-            "covers_truth": None,
-            "error_vs_steady_state_pp": 0.0,
-        }
+def implied_true_lambda(weekly: list[float], steady_state: float) -> dict[str, float]:
+    """Decay rate implied by the true weekly effects.
+
+    ``anchored``: tau_inf and tau_0 fixed at the true steady state and true week-1 effect,
+    lambda fitted by least squares on the true weekly curve. ``free``: unweighted
+    3-parameter fit to the 4 true weekly points (the population curve is a mixture of
+    viewer-level decays, so it need not be exactly exponential).
+    """
+    w = np.asarray(weekly, float)
+    weeks = np.arange(1, len(w) + 1)
+    res = least_squares(
+        lambda p: w - decay_curve(weeks, steady_state, w[0], p[0]), [1.0], bounds=([1e-3], [20])
     )
+    free = fit_decay(w, np.ones_like(w), (1e-3, 20.0))
+    return {
+        "anchored": float(res.x[0]),
+        "free": free["lambda"],
+        "free_tau_inf": free["tau_inf"],
+    }
+
+
+def _own_truth(estimand: str, t: dict[str, Any]) -> float:
+    if estimand == "total_4wk":
+        return t["total_4wk"]
+    if estimand == "steady_state":
+        return t["steady_state"]
+    return t["weekly"][int(estimand.split("_")[1]) - 1]
+
+
+def novelty_truth_check(res: dict[str, Any], truth: dict[str, Any]) -> dict[str, Any]:
+    """Compare M4 estimates with their own target estimands, the true steady state, the
+    true weekly effects and the true decay rate."""
+    to = truth["overall"]
+    ss = to["steady_state"]
+    rows = []
+    for r in res["comparison"]:
+        own = _own_truth(r["target_estimand"], to)
+        rows.append(
+            {
+                **r,
+                "own_estimand_truth": own,
+                "covers_own_estimand": _covers(r["ci_low"], r["ci_high"], own),
+                "error_vs_own_estimand_pp": (r["value"] - own) * 100,
+                "truth_steady_state": ss,
+                "covers_steady_state": _covers(r["ci_low"], r["ci_high"], ss),
+                "error_vs_steady_state_pp": (r["value"] - ss) * 100,
+            }
+        )
     naive = res["naive_4wk"]["rel_effect"]
+    o = res["overall"]
     weekly = [
         {
             "week": w["week"],
             "estimate": w["rel_effect"],
             "truth": tv,
+            "z": (w["rel_effect"] - tv) / w["rel_se"],
             "covered": _covers(w["rel_ci_low"], w["rel_ci_high"], tv),
         }
-        for w, tv in zip(res["overall"]["weekly"], truth["overall"]["weekly"], strict=True)
+        for w, tv in zip(o["weekly"], to["weekly"], strict=True)
     ]
+    # Why is the fitted lambda off? Refit with the last week's estimate swapped for its truth.
+    lifts = np.array([w["rel_effect"] for w in o["weekly"]])
+    se = np.array([w["rel_se"] for w in o["weekly"]])
+    swapped = lifts.copy()
+    swapped[-1] = to["weekly"][-1]
+    refit = fit_decay(swapped, se)
+    true_lam = implied_true_lambda(to["weekly"], ss)
+    lam = {
+        "true_lambda": true_lam,
+        "fitted_lambda": o["fit"]["lambda"],
+        "fitted_lambda_ci": [
+            o["bootstrap"]["lambda"]["ci_low"],
+            o["bootstrap"]["lambda"]["ci_high"],
+        ],
+        "last_week_z": weekly[-1]["z"],
+        "refit_with_last_week_at_truth": {"lambda": refit["lambda"], "tau_inf": refit["tau_inf"]},
+    }
     segs = {}
     for level, s in res["segments"].items():
-        tss = truth["segments"][level]["steady_state"]
+        ts = truth["segments"][level]
+        tss = ts["steady_state"]
         segs[level] = {
             "truth_steady_state": tss,
+            "true_lambda": implied_true_lambda(ts["weekly"], tss),
             "free_fit_tau_inf": s["fit"]["tau_inf"],
             "free_fit_ci_covers": _covers(
                 s["bootstrap"]["tau_inf"]["ci_low"], s["bootstrap"]["tau_inf"]["ci_high"], tss
@@ -257,8 +305,9 @@ def novelty_truth_check(res: dict[str, Any], truth: dict[str, Any]) -> dict[str,
     return {
         "comparison": rows,
         "weekly": weekly,
+        "lambda": lam,
         "segments": segs,
         "naive_overstatement_vs_truth_pp": (naive - ss) * 100,
         "naive_overstatement_vs_truth_rel": naive / ss - 1,
-        "true_4wk_overstatement_vs_truth_pp": (truth["overall"]["total_4wk"] - ss) * 100,
+        "true_4wk_overstatement_vs_truth_pp": (to["total_4wk"] - ss) * 100,
     }

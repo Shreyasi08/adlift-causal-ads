@@ -41,6 +41,7 @@ novelty:                              # M4 decay model + viewer-level Poisson bo
   segment_column: device
   segments: [mobile, ctv]
   extrapolate_weeks: 8                # plot horizon for the fitted curve
+  lambda_grid: [0.3, 3.0, 28]         # [min, max, n] fixed-lambda sensitivity grid (step 0.1)
 
 holdout:                              # pre-registered post-launch long-term holdout
   share: 0.05                         # ~5% of viewers stay on human creatives

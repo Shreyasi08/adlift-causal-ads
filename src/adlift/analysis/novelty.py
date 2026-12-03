@@ -122,6 +122,50 @@ def fit_decay_fixed_lambda(lifts: np.ndarray, se: np.ndarray, lam: float) -> np.
     return coef.squeeze()
 
 
+def lambda_sensitivity(
+    lifts: np.ndarray,
+    se: np.ndarray,
+    boot_lifts: np.ndarray,
+    grid: np.ndarray,
+    thresholds: dict[str, float],
+    alpha: float,
+) -> list[dict[str, Any]]:
+    """tau_inf with bootstrap CIs for each fixed decay rate in ``grid``.
+
+    Once lambda is fixed the model is linear, so tau_inf is well identified for that lambda;
+    the spread across the grid shows how much the conclusion depends on the decay rate.
+    """
+    rows = []
+    for lam in np.asarray(grid, float):
+        point = fit_decay_fixed_lambda(lifts, se, lam)
+        bt = fit_decay_fixed_lambda(boot_lifts, se, lam)[:, 0]
+        rows.append(
+            {
+                "lambda": float(lam),
+                "tau_inf": float(point[0]),
+                "tau_0": float(point[1]),
+                **{f"tau_inf_{k}": v for k, v in _ci(bt, alpha).items()},
+                "p_tau_inf_gt": {k: float((bt > v).mean()) for k, v in thresholds.items()},
+            }
+        )
+    return rows
+
+
+def sensitivity_summary(rows: list[dict[str, Any]], lam_range: tuple[float, float]) -> dict:
+    """Range of tau_inf (point and CI) and threshold probabilities over a lambda range."""
+    sel = [r for r in rows if lam_range[0] - 1e-9 <= r["lambda"] <= lam_range[1] + 1e-9]
+    keys = sel[0]["p_tau_inf_gt"].keys()
+    return {
+        "lambda_range": list(lam_range),
+        "tau_inf_min": min(r["tau_inf"] for r in sel),
+        "tau_inf_max": max(r["tau_inf"] for r in sel),
+        "ci_low_min": min(r["tau_inf_ci_low"] for r in sel),
+        "ci_high_max": max(r["tau_inf_ci_high"] for r in sel),
+        "p_tau_inf_gt_min": {k: min(r["p_tau_inf_gt"][k] for r in sel) for k in keys},
+        "p_tau_inf_gt_max": {k: max(r["p_tau_inf_gt"][k] for r in sel) for k in keys},
+    }
+
+
 def bootstrap_decay(
     cells: dict[str, np.ndarray],
     se: np.ndarray,
@@ -197,10 +241,20 @@ def decay_analysis(
     out_extra["p_tau_inf_gt"] = {
         k: float((boot["tau_inf"] > v).mean()) for k, v in thresholds.items()
     }
+    lift_cols = [f"lift_week{w + 1}" for w in range(y.shape[1])]
+    boot_lifts = boot[lift_cols].to_numpy()
+    if "lambda_grid" in ncfg:
+        lo, hi, n = ncfg["lambda_grid"]
+        grid = np.round(np.linspace(lo, hi, int(n)), 4)
+        out_extra["lambda_sensitivity"] = lambda_sensitivity(
+            lifts, se, boot_lifts, grid, thresholds, alpha
+        )
+        out_extra["lambda_sensitivity_summary"] = sensitivity_summary(
+            out_extra["lambda_sensitivity"], (float(lo), float(hi))
+        )
     if fixed_lambda is not None:
         point = fit_decay_fixed_lambda(lifts, se, fixed_lambda)
-        lift_cols = [f"lift_week{w + 1}" for w in range(y.shape[1])]
-        bcoef = fit_decay_fixed_lambda(boot[lift_cols].to_numpy(), se, fixed_lambda)
+        bcoef = fit_decay_fixed_lambda(boot_lifts, se, fixed_lambda)
         out_extra["fixed_lambda_fit"] = {
             "lambda": float(fixed_lambda),
             "tau_inf": float(point[0]),
@@ -290,9 +344,17 @@ def exposure_effects(
 
 # --------------------------------------------------------------------------- decision inputs
 def decision_inputs(
-    boot_tau_inf: np.ndarray, viewers: pd.DataFrame, acfg: dict[str, Any], break_even: float
+    boot_tau_inf: np.ndarray,
+    viewers: pd.DataFrame,
+    acfg: dict[str, Any],
+    break_even: float,
+    share_at_bound: float | None = None,
 ) -> dict[str, Any]:
-    """Bootstrap probabilities that the steady-state lift clears key thresholds, and profit."""
+    """Bootstrap probabilities that the steady-state lift clears key thresholds, and profit.
+
+    These come from the free 3-parameter fit. If many bootstrap replicates end with a
+    parameter on a bound, the probabilities depend on the bounds and are flagged as fragile.
+    """
     econ, mpl = acfg["economics"], acfg["min_practical_lift_conversion"]
     t = viewers["treatment"].to_numpy() == 1
     c0 = float(viewers.loc[~t, "conversions"].mean())
@@ -315,6 +377,14 @@ def decision_inputs(
         "ai_cost_per_treated_viewer_4wk": cost,
         "note": "Relative steady-state lift is applied to 4-week conversions per viewer "
         "(the same approximation as the break-even calculation).",
+        "share_replicates_at_bound": share_at_bound,
+        "fragile": bool(share_at_bound is not None and share_at_bound > 0.05),
+        "fragility_note": "FRAGILE: these probabilities come from the free 3-parameter fit, "
+        f"where {share_at_bound:.0%} of bootstrap replicates end with a parameter on its "
+        "bound, so they partly reflect the arbitrary lambda bounds. Base decisions on the "
+        "fixed-lambda sensitivity range and the long-term holdout, not on these numbers."
+        if share_at_bound is not None
+        else None,
     }
 
 
@@ -373,18 +443,21 @@ def run_novelty(viewers: pd.DataFrame, panel: pd.DataFrame, acfg: dict[str, Any]
     comparison = [
         {
             "estimate": "naive 4-week lift (primary metric)",
+            "target_estimand": "total_4wk",
             "value": naive["rel_effect"],
             "ci_low": naive["rel_ci_low"],
             "ci_high": naive["rel_ci_high"],
         },
         {
             "estimate": f"week-{y.shape[1]}-only lift",
+            "target_estimand": f"week_{y.shape[1]}",
             "value": week_last["rel_effect"],
             "ci_low": week_last["rel_ci_low"],
             "ci_high": week_last["rel_ci_high"],
         },
         {
             "estimate": "fitted steady state tau_inf (bootstrap CI)",
+            "target_estimand": "steady_state",
             "value": overall["fit"]["tau_inf"],
             "ci_low": bs["ci_low"],
             "ci_high": bs["ci_high"],
@@ -409,7 +482,13 @@ def run_novelty(viewers: pd.DataFrame, panel: pd.DataFrame, acfg: dict[str, Any]
         "naive_4wk": naive,
         "comparison": comparison,
         "naive_vs_fitted_overstatement_pp": naive["rel_effect"] - overall["fit"]["tau_inf"],
-        "decision": decision_inputs(overall["_boot"]["tau_inf"].to_numpy(), viewers, acfg, be),
+        "decision": decision_inputs(
+            overall["_boot"]["tau_inf"].to_numpy(),
+            viewers,
+            acfg,
+            be,
+            overall["bootstrap"]["share_any_param_at_bound"],
+        ),
         "exposure": exposure_effects(viewers, y, imps, ncfg["n_exposure_buckets"], alpha),
         "segments": segments,
         "segment_column": seg_col,

@@ -6,6 +6,392 @@
       "break_even": 0.948,
       "min_practical": 0.882
     },
+    "lambda_sensitivity": [
+      {
+        "lambda": 0.3,
+        "tau_inf": 0.026814090217183527,
+        "tau_0": 0.048238820463623724,
+        "tau_inf_ci_low": -0.016548704862465097,
+        "tau_inf_median": 0.02592093617635123,
+        "tau_inf_ci_high": 0.06839346540678107,
+        "p_tau_inf_gt": {
+          "zero": 0.884,
+          "break_even": 0.818,
+          "min_practical": 0.6155
+        }
+      },
+      {
+        "lambda": 0.4,
+        "tau_inf": 0.02933930768817275,
+        "tau_0": 0.04903541131343225,
+        "tau_inf_ci_low": -0.004800713624334282,
+        "tau_inf_median": 0.028857440749669824,
+        "tau_inf_ci_high": 0.0624747320142917,
+        "p_tau_inf_gt": {
+          "zero": 0.953,
+          "break_even": 0.9065,
+          "min_practical": 0.6985
+        }
+      },
+      {
+        "lambda": 0.5,
+        "tau_inf": 0.030886611157363533,
+        "tau_0": 0.0497755964358748,
+        "tau_inf_ci_low": 0.0016852069738669119,
+        "tau_inf_median": 0.03067722807985717,
+        "tau_inf_ci_high": 0.05925416701593253,
+        "p_tau_inf_gt": {
+          "zero": 0.9815,
+          "break_even": 0.9525,
+          "min_practical": 0.764
+        }
+      },
+      {
+        "lambda": 0.6,
+        "tau_inf": 0.03194453829501701,
+        "tau_0": 0.05045037095220251,
+        "tau_inf_ci_low": 0.00588725584937656,
+        "tau_inf_median": 0.03196311956907198,
+        "tau_inf_ci_high": 0.057105644687303954,
+        "p_tau_inf_gt": {
+          "zero": 0.992,
+          "break_even": 0.972,
+          "min_practical": 0.817
+        }
+      },
+      {
+        "lambda": 0.7,
+        "tau_inf": 0.03272194297705038,
+        "tau_0": 0.05105451704338605,
+        "tau_inf_ci_low": 0.00863184769144161,
+        "tau_inf_median": 0.032870982397044175,
+        "tau_inf_ci_high": 0.05562369388457824,
+        "p_tau_inf_gt": {
+          "zero": 0.996,
+          "break_even": 0.983,
+          "min_practical": 0.855
+        }
+      },
+      {
+        "lambda": 0.8,
+        "tau_inf": 0.033322875402063606,
+        "tau_0": 0.051586317035110685,
+        "tau_inf_ci_low": 0.010351044554322768,
+        "tau_inf_median": 0.033391868609643716,
+        "tau_inf_ci_high": 0.05471937790433843,
+        "p_tau_inf_gt": {
+          "zero": 0.998,
+          "break_even": 0.9915,
+          "min_practical": 0.882
+        }
+      },
+      {
+        "lambda": 0.9,
+        "tau_inf": 0.03380488146762006,
+        "tau_0": 0.052047004438062726,
+        "tau_inf_ci_low": 0.01202574731375159,
+        "tau_inf_median": 0.03395122562182283,
+        "tau_inf_ci_high": 0.054166928486616514,
+        "p_tau_inf_gt": {
+          "zero": 1.0,
+          "break_even": 0.9955,
+          "min_practical": 0.905
+        }
+      },
+      {
+        "lambda": 1.0,
+        "tau_inf": 0.03420232218735125,
+        "tau_0": 0.05244008572979987,
+        "tau_inf_ci_low": 0.013280126902485877,
+        "tau_inf_median": 0.03431087505384717,
+        "tau_inf_ci_high": 0.05381602524995986,
+        "p_tau_inf_gt": {
+          "zero": 1.0,
+          "break_even": 0.996,
+          "min_practical": 0.9215
+        }
+      },
+      {
+        "lambda": 1.1,
+        "tau_inf": 0.03453696940304499,
+        "tau_0": 0.05277064569841067,
+        "tau_inf_ci_low": 0.014549227191861839,
+        "tau_inf_median": 0.03462597177713472,
+        "tau_inf_ci_high": 0.05355605022211737,
+        "p_tau_inf_gt": {
+          "zero": 1.0,
+          "break_even": 0.998,
+          "min_practical": 0.9315
+        }
+      },
+      {
+        "lambda": 1.2,
+        "tau_inf": 0.03482329779965781,
+        "tau_0": 0.05304471542662029,
+        "tau_inf_ci_low": 0.015312637461810932,
+        "tau_inf_median": 0.034960718287912224,
+        "tau_inf_ci_high": 0.053250232892436716,
+        "p_tau_inf_gt": {
+          "zero": 1.0,
+          "break_even": 0.9985,
+          "min_practical": 0.9395
+        }
+      },
+      {
+        "lambda": 1.3,
+        "tau_inf": 0.035071328009722874,
+        "tau_0": 0.05326874694392171,
+        "tau_inf_ci_low": 0.016107379871671577,
+        "tau_inf_median": 0.03525904214301344,
+        "tau_inf_ci_high": 0.053287729102539885,
+        "p_tau_inf_gt": {
+          "zero": 1.0,
+          "break_even": 1.0,
+          "min_practical": 0.945
+        }
+      },
+      {
+        "lambda": 1.4,
+        "tau_inf": 0.03528824493698454,
+        "tau_0": 0.05344920976335038,
+        "tau_inf_ci_low": 0.016762733591146887,
+        "tau_inf_median": 0.03551687757236828,
+        "tau_inf_ci_high": 0.053263081244396666,
+        "p_tau_inf_gt": {
+          "zero": 1.0,
+          "break_even": 1.0,
+          "min_practical": 0.9505
+        }
+      },
+      {
+        "lambda": 1.5,
+        "tau_inf": 0.035479362988148966,
+        "tau_0": 0.05359230474344983,
+        "tau_inf_ci_low": 0.017313078147481283,
+        "tau_inf_median": 0.03573663564191717,
+        "tau_inf_ci_high": 0.053061462698404574,
+        "p_tau_inf_gt": {
+          "zero": 1.0,
+          "break_even": 1.0,
+          "min_practical": 0.9565
+        }
+      },
+      {
+        "lambda": 1.6,
+        "tau_inf": 0.035648724325689767,
+        "tau_0": 0.053703779552654325,
+        "tau_inf_ci_low": 0.017818946555873603,
+        "tau_inf_median": 0.035867262660688626,
+        "tau_inf_ci_high": 0.053035453726475244,
+        "p_tau_inf_gt": {
+          "zero": 1.0,
+          "break_even": 1.0,
+          "min_practical": 0.9625
+        }
+      },
+      {
+        "lambda": 1.7,
+        "tau_inf": 0.03579948176900591,
+        "tau_0": 0.053788825502540064,
+        "tau_inf_ci_low": 0.018273444432360286,
+        "tau_inf_median": 0.03597291314511578,
+        "tau_inf_ci_high": 0.05291736927368292,
+        "p_tau_inf_gt": {
+          "zero": 1.0,
+          "break_even": 1.0,
+          "min_practical": 0.964
+        }
+      },
+      {
+        "lambda": 1.8,
+        "tau_inf": 0.03593415065788233,
+        "tau_0": 0.05385203537578401,
+        "tau_inf_ci_low": 0.018682507836237785,
+        "tau_inf_median": 0.03606708541649058,
+        "tau_inf_ci_high": 0.05294422755375599,
+        "p_tau_inf_gt": {
+          "zero": 1.0,
+          "break_even": 1.0,
+          "min_practical": 0.965
+        }
+      },
+      {
+        "lambda": 1.9,
+        "tau_inf": 0.036054778513221065,
+        "tau_0": 0.05389740414944446,
+        "tau_inf_ci_low": 0.01905210581428684,
+        "tau_inf_median": 0.03614358597578146,
+        "tau_inf_ci_high": 0.052969015265767604,
+        "p_tau_inf_gt": {
+          "zero": 1.0,
+          "break_even": 1.0,
+          "min_practical": 0.9675
+        }
+      },
+      {
+        "lambda": 2.0,
+        "tau_inf": 0.036163061780956726,
+        "tau_0": 0.05392835779883214,
+        "tau_inf_ci_low": 0.01934997792627509,
+        "tau_inf_median": 0.036237294070951775,
+        "tau_inf_ci_high": 0.052992583882249374,
+        "p_tau_inf_gt": {
+          "zero": 1.0,
+          "break_even": 1.0,
+          "min_practical": 0.968
+        }
+      },
+      {
+        "lambda": 2.1,
+        "tau_inf": 0.036260427750825136,
+        "tau_0": 0.05394779878452787,
+        "tau_inf_ci_low": 0.01963872941095329,
+        "tau_inf_median": 0.03631463258342155,
+        "tau_inf_ci_high": 0.05301501313026481,
+        "p_tau_inf_gt": {
+          "zero": 1.0,
+          "break_even": 1.0,
+          "min_practical": 0.97
+        }
+      },
+      {
+        "lambda": 2.2,
+        "tau_inf": 0.03634809311325707,
+        "tau_0": 0.05395815990629255,
+        "tau_inf_ci_low": 0.01984062606176271,
+        "tau_inf_median": 0.036409366776434124,
+        "tau_inf_ci_high": 0.05303691259807207,
+        "p_tau_inf_gt": {
+          "zero": 1.0,
+          "break_even": 1.0,
+          "min_practical": 0.9725
+        }
+      },
+      {
+        "lambda": 2.3,
+        "tau_inf": 0.036427106576784656,
+        "tau_0": 0.05396146075824605,
+        "tau_inf_ci_low": 0.020018161229649112,
+        "tau_inf_median": 0.03650555961484543,
+        "tau_inf_ci_high": 0.053028640475374436,
+        "p_tau_inf_gt": {
+          "zero": 1.0,
+          "break_even": 1.0,
+          "min_practical": 0.975
+        }
+      },
+      {
+        "lambda": 2.4,
+        "tau_inf": 0.03649838044186446,
+        "tau_0": 0.05395936300808221,
+        "tau_inf_ci_low": 0.02017853007905533,
+        "tau_inf_median": 0.0365820330430088,
+        "tau_inf_ci_high": 0.05302301547995778,
+        "p_tau_inf_gt": {
+          "zero": 1.0,
+          "break_even": 1.0,
+          "min_practical": 0.9755
+        }
+      },
+      {
+        "lambda": 2.5,
+        "tau_inf": 0.03656271441257049,
+        "tau_0": 0.05395322220133772,
+        "tau_inf_ci_low": 0.020323835004234615,
+        "tau_inf_median": 0.036614059004943994,
+        "tau_inf_ci_high": 0.05301922578406187,
+        "p_tau_inf_gt": {
+          "zero": 1.0,
+          "break_even": 1.0,
+          "min_practical": 0.977
+        }
+      },
+      {
+        "lambda": 2.6,
+        "tau_inf": 0.036620813876453884,
+        "tau_0": 0.05394413484577245,
+        "tau_inf_ci_low": 0.020400064627813137,
+        "tau_inf_median": 0.036655950367280934,
+        "tau_inf_ci_high": 0.0530168435605604,
+        "p_tau_inf_gt": {
+          "zero": 1.0,
+          "break_even": 1.0,
+          "min_practical": 0.9775
+        }
+      },
+      {
+        "lambda": 2.7,
+        "tau_inf": 0.036673304187388955,
+        "tau_0": 0.05393298025217667,
+        "tau_inf_ci_low": 0.020460528390171512,
+        "tau_inf_median": 0.03669994417783976,
+        "tau_inf_ci_high": 0.05301553246770729,
+        "p_tau_inf_gt": {
+          "zero": 1.0,
+          "break_even": 1.0,
+          "min_practical": 0.9775
+        }
+      },
+      {
+        "lambda": 2.8,
+        "tau_inf": 0.03672074201969373,
+        "tau_0": 0.05392045707931511,
+        "tau_inf_ci_low": 0.020552700416815277,
+        "tau_inf_median": 0.036757112310082454,
+        "tau_inf_ci_high": 0.0530150283430703,
+        "p_tau_inf_gt": {
+          "zero": 1.0,
+          "break_even": 1.0,
+          "min_practical": 0.978
+        }
+      },
+      {
+        "lambda": 2.9,
+        "tau_inf": 0.03676362454510376,
+        "tau_0": 0.053907114821179686,
+        "tau_inf_ci_low": 0.02063455429049652,
+        "tau_inf_median": 0.03681913044474697,
+        "tau_inf_ci_high": 0.05301512407003161,
+        "p_tau_inf_gt": {
+          "zero": 1.0,
+          "break_even": 1.0,
+          "min_practical": 0.9785
+        }
+      },
+      {
+        "lambda": 3.0,
+        "tau_inf": 0.03680239696692369,
+        "tau_0": 0.05389338063844307,
+        "tau_inf_ci_low": 0.020721606513242573,
+        "tau_inf_median": 0.036860065006015026,
+        "tau_inf_ci_high": 0.05301565766865216,
+        "p_tau_inf_gt": {
+          "zero": 1.0,
+          "break_even": 1.0,
+          "min_practical": 0.979
+        }
+      }
+    ],
+    "lambda_sensitivity_summary": {
+      "lambda_range": [
+        0.3,
+        3.0
+      ],
+      "tau_inf_min": 0.026814090217183527,
+      "tau_inf_max": 0.03680239696692369,
+      "ci_low_min": -0.016548704862465097,
+      "ci_high_max": 0.06839346540678107,
+      "p_tau_inf_gt_min": {
+        "zero": 0.884,
+        "break_even": 0.818,
+        "min_practical": 0.6155
+      },
+      "p_tau_inf_gt_max": {
+        "zero": 1.0,
+        "break_even": 1.0,
+        "min_practical": 0.979
+      }
+    },
     "n_treatment": 1649658,
     "n_control": 1650342,
     "weekly": [
@@ -152,18 +538,21 @@
   "comparison": [
     {
       "estimate": "naive 4-week lift (primary metric)",
+      "target_estimand": "total_4wk",
       "value": 0.04004413775288218,
       "ci_low": 0.026166179165340933,
       "ci_high": 0.05392209634042343
     },
     {
       "estimate": "week-4-only lift",
+      "target_estimand": "week_4",
       "value": 0.053296167371348124,
       "ci_low": 0.025101798682717523,
       "ci_high": 0.08149053605997872
     },
     {
       "estimate": "fitted steady state tau_inf (bootstrap CI)",
+      "target_estimand": "steady_state",
       "value": 0.036239627850622055,
       "ci_low": -0.043936498276129984,
       "ci_high": 0.20939118009026697
@@ -184,7 +573,10 @@
     },
     "control_conversions_per_viewer_4wk": 0.025574093127363903,
     "ai_cost_per_treated_viewer_4wk": 0.0019972870376769006,
-    "note": "Relative steady-state lift is applied to 4-week conversions per viewer (the same approximation as the break-even calculation)."
+    "note": "Relative steady-state lift is applied to 4-week conversions per viewer (the same approximation as the break-even calculation).",
+    "share_replicates_at_bound": 0.438,
+    "fragile": true,
+    "fragility_note": "FRAGILE: these probabilities come from the free 3-parameter fit, where 44% of bootstrap replicates end with a parameter on its bound, so they partly reflect the arbitrary lambda bounds. Base decisions on the fixed-lambda sensitivity range and the long-term holdout, not on these numbers."
   },
   "exposure": {
     "post_treatment_cumulative_exposure": [
@@ -408,6 +800,392 @@
         "break_even": 0.99,
         "min_practical": 0.9885
       },
+      "lambda_sensitivity": [
+        {
+          "lambda": 0.3,
+          "tau_inf": 0.0483588149475294,
+          "tau_0": 0.06675969141375535,
+          "tau_inf_ci_low": -0.006572587533854512,
+          "tau_inf_median": 0.04818560035476449,
+          "tau_inf_ci_high": 0.10055771254856208,
+          "p_tau_inf_gt": {
+            "zero": 0.958,
+            "break_even": 0.94,
+            "min_practical": 0.855
+          }
+        },
+        {
+          "lambda": 0.4,
+          "tau_inf": 0.04959974325149682,
+          "tau_0": 0.06804766900883351,
+          "tau_inf_ci_low": 0.006838690506014108,
+          "tau_inf_median": 0.04936561366911908,
+          "tau_inf_ci_high": 0.09078489420167107,
+          "p_tau_inf_gt": {
+            "zero": 0.989,
+            "break_even": 0.9755,
+            "min_practical": 0.9195
+          }
+        },
+        {
+          "lambda": 0.5,
+          "tau_inf": 0.05037162449246969,
+          "tau_0": 0.06929695266142818,
+          "tau_inf_ci_low": 0.0152224681166885,
+          "tau_inf_median": 0.05022742926554436,
+          "tau_inf_ci_high": 0.08474722811134192,
+          "p_tau_inf_gt": {
+            "zero": 0.9985,
+            "break_even": 0.993,
+            "min_practical": 0.952
+          }
+        },
+        {
+          "lambda": 0.6,
+          "tau_inf": 0.05091100176495804,
+          "tau_0": 0.0704880899646945,
+          "tau_inf_ci_low": 0.019775734112870588,
+          "tau_inf_median": 0.05085681752595128,
+          "tau_inf_ci_high": 0.08142595335506207,
+          "p_tau_inf_gt": {
+            "zero": 0.9995,
+            "break_even": 0.9985,
+            "min_practical": 0.9735
+          }
+        },
+        {
+          "lambda": 0.7,
+          "tau_inf": 0.051318482055304974,
+          "tau_0": 0.07160622885333445,
+          "tau_inf_ci_low": 0.023823997935597103,
+          "tau_inf_median": 0.05141441123891241,
+          "tau_inf_ci_high": 0.07955396308883433,
+          "p_tau_inf_gt": {
+            "zero": 1.0,
+            "break_even": 0.9995,
+            "min_practical": 0.9855
+          }
+        },
+        {
+          "lambda": 0.8,
+          "tau_inf": 0.05164373782089323,
+          "tau_0": 0.07264131872721666,
+          "tau_inf_ci_low": 0.025734321954978243,
+          "tau_inf_median": 0.051559899921213306,
+          "tau_inf_ci_high": 0.07769731889303406,
+          "p_tau_inf_gt": {
+            "zero": 1.0,
+            "break_even": 1.0,
+            "min_practical": 0.993
+          }
+        },
+        {
+          "lambda": 0.9,
+          "tau_inf": 0.05191386883228006,
+          "tau_0": 0.07358783073716843,
+          "tau_inf_ci_low": 0.027289513623189803,
+          "tau_inf_median": 0.05172460094001091,
+          "tau_inf_ci_high": 0.07660997796088728,
+          "p_tau_inf_gt": {
+            "zero": 1.0,
+            "break_even": 1.0,
+            "min_practical": 0.996
+          }
+        },
+        {
+          "lambda": 1.0,
+          "tau_inf": 0.05214476203114744,
+          "tau_0": 0.07444415265171349,
+          "tau_inf_ci_low": 0.028806015983721702,
+          "tau_inf_median": 0.05192572078999233,
+          "tau_inf_ci_high": 0.0758779953063612,
+          "p_tau_inf_gt": {
+            "zero": 1.0,
+            "break_even": 1.0,
+            "min_practical": 0.997
+          }
+        },
+        {
+          "lambda": 1.1,
+          "tau_inf": 0.05234626072625433,
+          "tau_0": 0.07521181681689289,
+          "tau_inf_ci_low": 0.029900514484392043,
+          "tau_inf_median": 0.052084056507835055,
+          "tau_inf_ci_high": 0.07518928448895328,
+          "p_tau_inf_gt": {
+            "zero": 1.0,
+            "break_even": 1.0,
+            "min_practical": 0.998
+          }
+        },
+        {
+          "lambda": 1.2,
+          "tau_inf": 0.05252474850425372,
+          "tau_0": 0.07589469278924095,
+          "tau_inf_ci_low": 0.030850383923895188,
+          "tau_inf_median": 0.05223257658597508,
+          "tau_inf_ci_high": 0.07524118590742415,
+          "p_tau_inf_gt": {
+            "zero": 1.0,
+            "break_even": 1.0,
+            "min_practical": 0.9985
+          }
+        },
+        {
+          "lambda": 1.3,
+          "tau_inf": 0.05268453615703776,
+          "tau_0": 0.07649823646634274,
+          "tau_inf_ci_low": 0.03148927716188133,
+          "tau_inf_median": 0.05243584904184604,
+          "tau_inf_ci_high": 0.07500261069924972,
+          "p_tau_inf_gt": {
+            "zero": 1.0,
+            "break_even": 1.0,
+            "min_practical": 0.999
+          }
+        },
+        {
+          "lambda": 1.4,
+          "tau_inf": 0.052828647973610636,
+          "tau_0": 0.0770288481050436,
+          "tau_inf_ci_low": 0.03234078323725928,
+          "tau_inf_median": 0.05265489280782602,
+          "tau_inf_ci_high": 0.07474340013527998,
+          "p_tau_inf_gt": {
+            "zero": 1.0,
+            "break_even": 1.0,
+            "min_practical": 0.9995
+          }
+        },
+        {
+          "lambda": 1.5,
+          "tau_inf": 0.05295928671789258,
+          "tau_0": 0.07749335979888256,
+          "tau_inf_ci_low": 0.03295150434594243,
+          "tau_inf_median": 0.05283607663237954,
+          "tau_inf_ci_high": 0.074324178328235,
+          "p_tau_inf_gt": {
+            "zero": 1.0,
+            "break_even": 1.0,
+            "min_practical": 0.9995
+          }
+        },
+        {
+          "lambda": 1.6,
+          "tau_inf": 0.05307811766448871,
+          "tau_0": 0.07789865111170922,
+          "tau_inf_ci_low": 0.033328416117959656,
+          "tau_inf_median": 0.052953193478067415,
+          "tau_inf_ci_high": 0.07397501272602362,
+          "p_tau_inf_gt": {
+            "zero": 1.0,
+            "break_even": 1.0,
+            "min_practical": 1.0
+          }
+        },
+        {
+          "lambda": 1.7,
+          "tau_inf": 0.05318644646398994,
+          "tau_0": 0.07825137886103789,
+          "tau_inf_ci_low": 0.033664766550397816,
+          "tau_inf_median": 0.053131484645896926,
+          "tau_inf_ci_high": 0.07397897839459922,
+          "p_tau_inf_gt": {
+            "zero": 1.0,
+            "break_even": 1.0,
+            "min_practical": 1.0
+          }
+        },
+        {
+          "lambda": 1.8,
+          "tau_inf": 0.05328533264526253,
+          "tau_0": 0.0785578013688871,
+          "tau_inf_ci_low": 0.03398260074541736,
+          "tau_inf_median": 0.05324941760928733,
+          "tau_inf_ci_high": 0.07393219761702076,
+          "p_tau_inf_gt": {
+            "zero": 1.0,
+            "break_even": 1.0,
+            "min_practical": 1.0
+          }
+        },
+        {
+          "lambda": 1.9,
+          "tau_inf": 0.05337566309396322,
+          "tau_0": 0.07882367649165022,
+          "tau_inf_ci_low": 0.034170807497138765,
+          "tau_inf_median": 0.053292870131456185,
+          "tau_inf_ci_high": 0.07405721000723998,
+          "p_tau_inf_gt": {
+            "zero": 1.0,
+            "break_even": 1.0,
+            "min_practical": 1.0
+          }
+        },
+        {
+          "lambda": 2.0,
+          "tau_inf": 0.053458200157281234,
+          "tau_0": 0.07905421441482377,
+          "tau_inf_ci_low": 0.03432465640755377,
+          "tau_inf_median": 0.05335302050683299,
+          "tau_inf_ci_high": 0.07414181168596531,
+          "p_tau_inf_gt": {
+            "zero": 1.0,
+            "break_even": 1.0,
+            "min_practical": 1.0
+          }
+        },
+        {
+          "lambda": 2.1,
+          "tau_inf": 0.053533613434874554,
+          "tau_0": 0.07925406911639524,
+          "tau_inf_ci_low": 0.03442667775979938,
+          "tau_inf_median": 0.05344926537723364,
+          "tau_inf_ci_high": 0.07399737062235846,
+          "p_tau_inf_gt": {
+            "zero": 1.0,
+            "break_even": 1.0,
+            "min_practical": 1.0
+          }
+        },
+        {
+          "lambda": 2.2,
+          "tau_inf": 0.05360250098032653,
+          "tau_0": 0.07942735564698997,
+          "tau_inf_ci_low": 0.034595285474553004,
+          "tau_inf_median": 0.05355887478584769,
+          "tau_inf_ci_high": 0.07386000271514241,
+          "p_tau_inf_gt": {
+            "zero": 1.0,
+            "break_even": 1.0,
+            "min_practical": 1.0
+          }
+        },
+        {
+          "lambda": 2.3,
+          "tau_inf": 0.05366540358948186,
+          "tau_0": 0.07957768343043355,
+          "tau_inf_ci_low": 0.034881492263824004,
+          "tau_inf_median": 0.05356899888575481,
+          "tau_inf_ci_high": 0.07383864868576918,
+          "p_tau_inf_gt": {
+            "zero": 1.0,
+            "break_even": 1.0,
+            "min_practical": 1.0
+          }
+        },
+        {
+          "lambda": 2.4,
+          "tau_inf": 0.05372281456459301,
+          "tau_0": 0.07970819841469379,
+          "tau_inf_ci_low": 0.035016678477848125,
+          "tau_inf_median": 0.05359152062437547,
+          "tau_inf_ci_high": 0.07384701345746862,
+          "p_tau_inf_gt": {
+            "zero": 1.0,
+            "break_even": 1.0,
+            "min_practical": 1.0
+          }
+        },
+        {
+          "lambda": 2.5,
+          "tau_inf": 0.053775186518392706,
+          "tau_0": 0.0798216290283839,
+          "tau_inf_ci_low": 0.03512252880519763,
+          "tau_inf_median": 0.053656605209880824,
+          "tau_inf_ci_high": 0.0738581493583558,
+          "p_tau_inf_gt": {
+            "zero": 1.0,
+            "break_even": 1.0,
+            "min_practical": 1.0
+          }
+        },
+        {
+          "lambda": 2.6,
+          "tau_inf": 0.053822936245982514,
+          "tau_0": 0.07992033254261473,
+          "tau_inf_ci_low": 0.035268864479218294,
+          "tau_inf_median": 0.053743517899060414,
+          "tau_inf_ci_high": 0.07386915903274807,
+          "p_tau_inf_gt": {
+            "zero": 1.0,
+            "break_even": 1.0,
+            "min_practical": 1.0
+          }
+        },
+        {
+          "lambda": 2.7,
+          "tau_inf": 0.05386644834012544,
+          "tau_0": 0.0800063396653582,
+          "tau_inf_ci_low": 0.03540705401612323,
+          "tau_inf_median": 0.05382715419515864,
+          "tau_inf_ci_high": 0.0738813174336427,
+          "p_tau_inf_gt": {
+            "zero": 1.0,
+            "break_even": 1.0,
+            "min_practical": 1.0
+          }
+        },
+        {
+          "lambda": 2.8,
+          "tau_inf": 0.053906077992478936,
+          "tau_0": 0.08008139608239821,
+          "tau_inf_ci_low": 0.0355215367378632,
+          "tau_inf_median": 0.05391089129308768,
+          "tau_inf_ci_high": 0.0739013227576061,
+          "p_tau_inf_gt": {
+            "zero": 1.0,
+            "break_even": 1.0,
+            "min_practical": 1.0
+          }
+        },
+        {
+          "lambda": 2.9,
+          "tau_inf": 0.05394215326863867,
+          "tau_0": 0.08014700028000439,
+          "tau_inf_ci_low": 0.03563951494331794,
+          "tau_inf_median": 0.053952581329685764,
+          "tau_inf_ci_high": 0.07390060934231762,
+          "p_tau_inf_gt": {
+            "zero": 1.0,
+            "break_even": 1.0,
+            "min_practical": 1.0
+          }
+        },
+        {
+          "lambda": 3.0,
+          "tau_inf": 0.05397497704221545,
+          "tau_0": 0.08020443740477401,
+          "tau_inf_ci_low": 0.035685911360594076,
+          "tau_inf_median": 0.05400316510978215,
+          "tau_inf_ci_high": 0.07390524389367213,
+          "p_tau_inf_gt": {
+            "zero": 1.0,
+            "break_even": 1.0,
+            "min_practical": 1.0
+          }
+        }
+      ],
+      "lambda_sensitivity_summary": {
+        "lambda_range": [
+          0.3,
+          3.0
+        ],
+        "tau_inf_min": 0.0483588149475294,
+        "tau_inf_max": 0.05397497704221545,
+        "ci_low_min": -0.006572587533854512,
+        "ci_high_max": 0.10055771254856208,
+        "p_tau_inf_gt_min": {
+          "zero": 0.958,
+          "break_even": 0.94,
+          "min_practical": 0.855
+        },
+        "p_tau_inf_gt_max": {
+          "zero": 1.0,
+          "break_even": 1.0,
+          "min_practical": 1.0
+        }
+      },
       "fixed_lambda_fit": {
         "lambda": 2.0777340757736877,
         "tau_inf": 0.05351740682931792,
@@ -559,6 +1337,392 @@
         "zero": 0.1365,
         "break_even": 0.1295,
         "min_practical": 0.1045
+      },
+      "lambda_sensitivity": [
+        {
+          "lambda": 0.3,
+          "tau_inf": -0.07695587862358268,
+          "tau_0": 0.05772196842084715,
+          "tau_inf_ci_low": -0.22744705890257652,
+          "tau_inf_median": -0.0788029534679495,
+          "tau_inf_ci_high": 0.07800891195394866,
+          "p_tau_inf_gt": {
+            "zero": 0.1625,
+            "break_even": 0.141,
+            "min_practical": 0.1045
+          }
+        },
+        {
+          "lambda": 0.4,
+          "tau_inf": -0.05126491703438095,
+          "tau_0": 0.055980816436083845,
+          "tau_inf_ci_low": -0.16990512433049296,
+          "tau_inf_median": -0.05271513850447778,
+          "tau_inf_ci_high": 0.07259165598609302,
+          "p_tau_inf_gt": {
+            "zero": 0.204,
+            "break_even": 0.1735,
+            "min_practical": 0.1245
+          }
+        },
+        {
+          "lambda": 0.5,
+          "tau_inf": -0.03603607666290092,
+          "tau_0": 0.05407942019747982,
+          "tau_inf_ci_low": -0.13450419339720654,
+          "tau_inf_median": -0.037428853927961185,
+          "tau_inf_ci_high": 0.06863666202573758,
+          "p_tau_inf_gt": {
+            "zero": 0.2335,
+            "break_even": 0.205,
+            "min_practical": 0.1445
+          }
+        },
+        {
+          "lambda": 0.6,
+          "tau_inf": -0.026034668184307132,
+          "tau_0": 0.052071334418860145,
+          "tau_inf_ci_low": -0.11242401928202751,
+          "tau_inf_median": -0.027207644115680447,
+          "tau_inf_ci_high": 0.06651481243197073,
+          "p_tau_inf_gt": {
+            "zero": 0.277,
+            "break_even": 0.2315,
+            "min_practical": 0.1635
+          }
+        },
+        {
+          "lambda": 0.7,
+          "tau_inf": -0.019016435889784553,
+          "tau_0": 0.050008560579528995,
+          "tau_inf_ci_low": -0.09836516908154953,
+          "tau_inf_median": -0.01997460747425178,
+          "tau_inf_ci_high": 0.06462967547076566,
+          "p_tau_inf_gt": {
+            "zero": 0.3175,
+            "break_even": 0.269,
+            "min_practical": 0.1775
+          }
+        },
+        {
+          "lambda": 0.8,
+          "tau_inf": -0.01385878211430458,
+          "tau_0": 0.04793828081603372,
+          "tau_inf_ci_low": -0.08715542627005336,
+          "tau_inf_median": -0.014798313602969035,
+          "tau_inf_ci_high": 0.06340980093347924,
+          "p_tau_inf_gt": {
+            "zero": 0.346,
+            "break_even": 0.294,
+            "min_practical": 0.194
+          }
+        },
+        {
+          "lambda": 0.9,
+          "tau_inf": -0.009937785398937145,
+          "tau_0": 0.0459007200777645,
+          "tau_inf_ci_low": -0.07966054083818257,
+          "tau_inf_median": -0.010801244254874236,
+          "tau_inf_ci_high": 0.06256671650404828,
+          "p_tau_inf_gt": {
+            "zero": 0.386,
+            "break_even": 0.3145,
+            "min_practical": 0.21
+          }
+        },
+        {
+          "lambda": 1.0,
+          "tau_inf": -0.006878960259266841,
+          "tau_0": 0.04392812238917843,
+          "tau_inf_ci_low": -0.07434577527777077,
+          "tau_inf_median": -0.0077200946407228,
+          "tau_inf_ci_high": 0.06190838483858776,
+          "p_tau_inf_gt": {
+            "zero": 0.419,
+            "break_even": 0.346,
+            "min_practical": 0.224
+          }
+        },
+        {
+          "lambda": 1.1,
+          "tau_inf": -0.004443933177737326,
+          "tau_0": 0.0420446573029358,
+          "tau_inf_ci_low": -0.06973085547278718,
+          "tau_inf_median": -0.005020437003922443,
+          "tau_inf_ci_high": 0.06255498263453398,
+          "p_tau_inf_gt": {
+            "zero": 0.4465,
+            "break_even": 0.3695,
+            "min_practical": 0.239
+          }
+        },
+        {
+          "lambda": 1.2,
+          "tau_inf": -0.002473761264439866,
+          "tau_0": 0.04026699416642745,
+          "tau_inf_ci_low": -0.06617857837300191,
+          "tau_inf_median": -0.0031863943259962664,
+          "tau_inf_ci_high": 0.06373716356986522,
+          "p_tau_inf_gt": {
+            "zero": 0.4705,
+            "break_even": 0.3925,
+            "min_practical": 0.249
+          }
+        },
+        {
+          "lambda": 1.3,
+          "tau_inf": -0.0008584022483205333,
+          "tau_0": 0.03860527779699182,
+          "tau_inf_ci_low": -0.0633766443280336,
+          "tau_inf_median": -0.001402996482952,
+          "tau_inf_ci_high": 0.06300332309222197,
+          "p_tau_inf_gt": {
+            "zero": 0.4885,
+            "break_even": 0.411,
+            "min_practical": 0.2585
+          }
+        },
+        {
+          "lambda": 1.4,
+          "tau_inf": 0.00048073448976283274,
+          "tau_0": 0.037064280857667,
+          "tau_inf_ci_low": -0.06152307790616808,
+          "tau_inf_median": 0.0003281548469993849,
+          "tau_inf_ci_high": 0.06332691282356988,
+          "p_tau_inf_gt": {
+            "zero": 0.501,
+            "break_even": 0.426,
+            "min_practical": 0.272
+          }
+        },
+        {
+          "lambda": 1.5,
+          "tau_inf": 0.0016012577097664468,
+          "tau_0": 0.03564456856772133,
+          "tau_inf_ci_low": -0.05953311145869734,
+          "tau_inf_median": 0.0013220181106932852,
+          "tau_inf_ci_high": 0.06398118105927304,
+          "p_tau_inf_gt": {
+            "zero": 0.517,
+            "break_even": 0.4375,
+            "min_practical": 0.281
+          }
+        },
+        {
+          "lambda": 1.6,
+          "tau_inf": 0.002546337575260183,
+          "tau_0": 0.034343571376613036,
+          "tau_inf_ci_low": -0.05761905584282462,
+          "tau_inf_median": 0.0025318781457746775,
+          "tau_inf_ci_high": 0.06435813273064075,
+          "p_tau_inf_gt": {
+            "zero": 0.5305,
+            "break_even": 0.4515,
+            "min_practical": 0.2915
+          }
+        },
+        {
+          "lambda": 1.7,
+          "tau_inf": 0.003348939462212575,
+          "tau_0": 0.03315651078734693,
+          "tau_inf_ci_low": -0.056618754508726526,
+          "tau_inf_median": 0.0034872989881889324,
+          "tau_inf_ci_high": 0.06492862419108425,
+          "p_tau_inf_gt": {
+            "zero": 0.5405,
+            "break_even": 0.464,
+            "min_practical": 0.3005
+          }
+        },
+        {
+          "lambda": 1.8,
+          "tau_inf": 0.004034647084353864,
+          "tau_0": 0.032077159379643026,
+          "tau_inf_ci_low": -0.055756762968755175,
+          "tau_inf_median": 0.004066488941306059,
+          "tau_inf_ci_high": 0.06539016279294331,
+          "p_tau_inf_gt": {
+            "zero": 0.5515,
+            "break_even": 0.4715,
+            "min_practical": 0.307
+          }
+        },
+        {
+          "lambda": 1.9,
+          "tau_inf": 0.0046235953110989325,
+          "tau_0": 0.031098439080697964,
+          "tau_inf_ci_low": -0.05465326698747237,
+          "tau_inf_median": 0.004592970650815293,
+          "tau_inf_ci_high": 0.06545866428333688,
+          "p_tau_inf_gt": {
+            "zero": 0.5605,
+            "break_even": 0.482,
+            "min_practical": 0.3115
+          }
+        },
+        {
+          "lambda": 2.0,
+          "tau_inf": 0.005131824760568467,
+          "tau_0": 0.030212874500536464,
+          "tau_inf_ci_low": -0.0541165826766678,
+          "tau_inf_median": 0.00514499158018745,
+          "tau_inf_ci_high": 0.06521274278732915,
+          "p_tau_inf_gt": {
+            "zero": 0.5675,
+            "break_even": 0.486,
+            "min_practical": 0.317
+          }
+        },
+        {
+          "lambda": 2.1,
+          "tau_inf": 0.0055722511636099375,
+          "tau_0": 0.029412923690724145,
+          "tau_inf_ci_low": -0.05319377200974574,
+          "tau_inf_median": 0.005642051027846552,
+          "tau_inf_ci_high": 0.06571371179956048,
+          "p_tau_inf_gt": {
+            "zero": 0.5725,
+            "break_even": 0.49,
+            "min_practical": 0.322
+          }
+        },
+        {
+          "lambda": 2.2,
+          "tau_inf": 0.005955372130254607,
+          "tau_0": 0.028691209626512927,
+          "tau_inf_ci_low": -0.05286312632804557,
+          "tau_inf_median": 0.006024907840513688,
+          "tau_inf_ci_high": 0.06551429706874508,
+          "p_tau_inf_gt": {
+            "zero": 0.575,
+            "break_even": 0.4945,
+            "min_practical": 0.3245
+          }
+        },
+        {
+          "lambda": 2.3,
+          "tau_inf": 0.0062897911550698574,
+          "tau_0": 0.028040674050385836,
+          "tau_inf_ci_low": -0.052333528605353494,
+          "tau_inf_median": 0.006361241856860484,
+          "tau_inf_ci_high": 0.06516993887403873,
+          "p_tau_inf_gt": {
+            "zero": 0.5815,
+            "break_even": 0.499,
+            "min_practical": 0.327
+          }
+        },
+        {
+          "lambda": 2.4,
+          "tau_inf": 0.0065826119945271485,
+          "tau_0": 0.02745467242127202,
+          "tau_inf_ci_low": -0.05178972661653876,
+          "tau_inf_median": 0.006661068995699616,
+          "tau_inf_ci_high": 0.06526451818994908,
+          "p_tau_inf_gt": {
+            "zero": 0.5865,
+            "break_even": 0.503,
+            "min_practical": 0.331
+          }
+        },
+        {
+          "lambda": 2.5,
+          "tau_inf": 0.0068397394988624835,
+          "tau_0": 0.026927025449685987,
+          "tau_inf_ci_low": -0.051205732095813056,
+          "tau_inf_median": 0.006943714918332538,
+          "tau_inf_ci_high": 0.06541896151655235,
+          "p_tau_inf_gt": {
+            "zero": 0.5915,
+            "break_even": 0.507,
+            "min_practical": 0.3325
+          }
+        },
+        {
+          "lambda": 2.6,
+          "tau_inf": 0.00706611186305927,
+          "tau_0": 0.026452039554368697,
+          "tau_inf_ci_low": -0.050764480522806105,
+          "tau_inf_median": 0.007215255526856512,
+          "tau_inf_ci_high": 0.06551332258903231,
+          "p_tau_inf_gt": {
+            "zero": 0.595,
+            "break_even": 0.51,
+            "min_practical": 0.334
+          }
+        },
+        {
+          "lambda": 2.7,
+          "tau_inf": 0.00726588187079318,
+          "tau_0": 0.026024505792092718,
+          "tau_inf_ci_low": -0.05033822341261365,
+          "tau_inf_median": 0.007451460876269339,
+          "tau_inf_ci_high": 0.06519455666091321,
+          "p_tau_inf_gt": {
+            "zero": 0.5995,
+            "break_even": 0.514,
+            "min_practical": 0.3365
+          }
+        },
+        {
+          "lambda": 2.8,
+          "tau_inf": 0.00744255970284575,
+          "tau_0": 0.025639684477044407,
+          "tau_inf_ci_low": -0.049958678363239084,
+          "tau_inf_median": 0.007775231370779697,
+          "tau_inf_ci_high": 0.0652788714603069,
+          "p_tau_inf_gt": {
+            "zero": 0.601,
+            "break_even": 0.517,
+            "min_practical": 0.3385
+          }
+        },
+        {
+          "lambda": 2.9,
+          "tau_inf": 0.007599126438142871,
+          "tau_0": 0.02529328082036638,
+          "tau_inf_ci_low": -0.04959354156642098,
+          "tau_inf_median": 0.007952694042484791,
+          "tau_inf_ci_high": 0.06550386363015658,
+          "p_tau_inf_gt": {
+            "zero": 0.6025,
+            "break_even": 0.52,
+            "min_practical": 0.342
+          }
+        },
+        {
+          "lambda": 3.0,
+          "tau_inf": 0.007738124967392411,
+          "tau_0": 0.024981415440830396,
+          "tau_inf_ci_low": -0.049246144358751055,
+          "tau_inf_median": 0.008105542389064854,
+          "tau_inf_ci_high": 0.06545340874216647,
+          "p_tau_inf_gt": {
+            "zero": 0.6045,
+            "break_even": 0.5235,
+            "min_practical": 0.345
+          }
+        }
+      ],
+      "lambda_sensitivity_summary": {
+        "lambda_range": [
+          0.3,
+          3.0
+        ],
+        "tau_inf_min": -0.07695587862358268,
+        "tau_inf_max": 0.007738124967392411,
+        "ci_low_min": -0.22744705890257652,
+        "ci_high_max": 0.07800891195394866,
+        "p_tau_inf_gt_min": {
+          "zero": 0.1625,
+          "break_even": 0.141,
+          "min_practical": 0.1045
+        },
+        "p_tau_inf_gt_max": {
+          "zero": 0.6045,
+          "break_even": 0.5235,
+          "min_practical": 0.345
+        }
       },
       "fixed_lambda_fit": {
         "lambda": 2.0777340757736877,
@@ -755,39 +1919,42 @@
     "comparison": [
       {
         "estimate": "naive 4-week lift (primary metric)",
+        "target_estimand": "total_4wk",
         "value": 0.04004413775288218,
         "ci_low": 0.026166179165340933,
         "ci_high": 0.05392209634042343,
+        "own_estimand_truth": 0.03805333785686149,
+        "covers_own_estimand": true,
+        "error_vs_own_estimand_pp": 0.19907998960206896,
         "truth_steady_state": 0.02499999999999991,
-        "covers_truth": false,
+        "covers_steady_state": false,
         "error_vs_steady_state_pp": 1.504413775288227
       },
       {
         "estimate": "week-4-only lift",
+        "target_estimand": "week_4",
         "value": 0.053296167371348124,
         "ci_low": 0.025101798682717523,
         "ci_high": 0.08149053605997872,
+        "own_estimand_truth": 0.027053600663034416,
+        "covers_own_estimand": true,
+        "error_vs_own_estimand_pp": 2.624256670831371,
         "truth_steady_state": 0.02499999999999991,
-        "covers_truth": false,
+        "covers_steady_state": false,
         "error_vs_steady_state_pp": 2.8296167371348213
       },
       {
         "estimate": "fitted steady state tau_inf (bootstrap CI)",
+        "target_estimand": "steady_state",
         "value": 0.036239627850622055,
         "ci_low": -0.043936498276129984,
         "ci_high": 0.20939118009026697,
+        "own_estimand_truth": 0.02499999999999991,
+        "covers_own_estimand": true,
+        "error_vs_own_estimand_pp": 1.1239627850622145,
         "truth_steady_state": 0.02499999999999991,
-        "covers_truth": true,
+        "covers_steady_state": true,
         "error_vs_steady_state_pp": 1.1239627850622145
-      },
-      {
-        "estimate": "truth: steady-state lift",
-        "value": 0.02499999999999991,
-        "ci_low": null,
-        "ci_high": null,
-        "truth_steady_state": 0.02499999999999991,
-        "covers_truth": null,
-        "error_vs_steady_state_pp": 0.0
       }
     ],
     "weekly": [
@@ -795,30 +1962,56 @@
         "week": 1,
         "estimate": 0.05368161603343946,
         "truth": 0.06000000000001271,
+        "z": -0.4426899969224936,
         "covered": true
       },
       {
         "week": 2,
         "estimate": 0.04285416259440478,
         "truth": 0.038205051072463414,
+        "z": 0.3280000680767264,
         "covered": true
       },
       {
         "week": 3,
         "estimate": 0.016536503495684807,
         "truth": 0.03014824050559861,
+        "z": -0.9766197816023862,
         "covered": true
       },
       {
         "week": 4,
         "estimate": 0.053296167371348124,
         "truth": 0.027053600663034416,
+        "z": 1.8242822238089587,
         "covered": true
       }
     ],
+    "lambda": {
+      "true_lambda": {
+        "anchored": 0.9661169575738996,
+        "free": 0.9862146689957723,
+        "free_tau_inf": 0.025276002521299346
+      },
+      "fitted_lambda": 2.0777340757736877,
+      "fitted_lambda_ci": [
+        0.05000000000000001,
+        4.999999999999999
+      ],
+      "last_week_z": 1.8242822238089587,
+      "refit_with_last_week_at_truth": {
+        "lambda": 0.6725069496898299,
+        "tau_inf": 0.016621307636746536
+      }
+    },
     "segments": {
       "mobile": {
         "truth_steady_state": 0.032660635908601465,
+        "true_lambda": {
+          "anchored": 0.9665868489666825,
+          "free": 0.9868732867142527,
+          "free_tau_inf": 0.03302486744996242
+        },
         "free_fit_tau_inf": 0.0542517959047018,
         "free_fit_ci_covers": true,
         "fixed_lambda_tau_inf": 0.05351740682931792,
@@ -826,6 +2019,11 @@
       },
       "ctv": {
         "truth_steady_state": 0.0004936320895918556,
+        "true_lambda": {
+          "anchored": 1.0356516000942488,
+          "free": 1.0779467543129768,
+          "free_tau_inf": 0.0005058960237471098
+        },
         "free_fit_tau_inf": -0.5990274951048552,
         "free_fit_ci_covers": true,
         "fixed_lambda_tau_inf": 0.005479482826559443,
