@@ -765,7 +765,7 @@ SPEC: list[Number] = [
     # ---- M5a simulated uplift
     _n(
         "sim_n_train",
-        "Uplift train / validation / test size (each)",
+        "Uplift training set size (validation and test: 1M each)",
         UPL,
         "simulated.n_train",
         "int",
@@ -1011,7 +1011,7 @@ SPEC: list[Number] = [
     ),
     _n(
         "cri_p_exp",
-        "Criteo P(exposed | treated)",
+        "Criteo P(exposed given treated)",
         UPL,
         "criteo.exposure.p_exposed_given_treated",
         "share1",
