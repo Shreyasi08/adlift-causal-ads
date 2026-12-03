@@ -185,7 +185,32 @@ def build_ground_truth(
         "achieved_rel_lift_week1": relative_lift(params, tau[:, 0]),
         "achieved_rel_lift_steady_state": relative_lift(params, h * s_inf),
     }
+    calibration["ratio_metrics"] = true_ratio_effects(viewers, params, tau, te_cfg)
     return GroundTruth(tau, pv, ate_by_week, ate_by_segment, calibration)
+
+
+def true_ratio_effects(
+    viewers: pd.DataFrame, params: ViewerParams, tau: np.ndarray, te_cfg: dict[str, Any]
+) -> dict[str, float]:
+    """Impression-weighted true values of the ratio metrics over the test window.
+
+    The estimand of a ratio-of-sums metric is E[sum numerator] / E[sum denominator] per arm.
+    """
+    m = params.ad_frequency
+    ctr_c = float((m * params.p_click0).sum() / m.sum())
+    p1 = expit(logit(params.p_click0)[:, None] + tau)  # (n, weeks) treated click probability
+    ctr_t = float((m[:, None] * p1).sum() / (m.sum() * tau.shape[1]))
+    skip_delta = viewers["device"].astype(str).map(te_cfg["skip_effect_by_device"]).fillna(0.0)
+    skip_diff = float((m * skip_delta.to_numpy(float)).sum() / m.sum())
+    return {
+        "ctr_control": ctr_c,
+        "ctr_treatment": ctr_t,
+        "ctr_diff": ctr_t - ctr_c,
+        "skip_rate_diff": skip_diff,
+        "vtr_diff": -skip_diff,
+        "negative_feedback_rel": float(te_cfg["negative_feedback_rel"]),
+        "organic_minutes_rel": float(te_cfg["organic_minutes_rel"]),
+    }
 
 
 def write_ground_truth(gt: GroundTruth, out_dir: Path = GROUND_TRUTH_DIR) -> None:

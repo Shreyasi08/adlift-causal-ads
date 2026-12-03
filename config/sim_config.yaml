@@ -51,7 +51,7 @@ viewers:
     conversion_rate_4wk: [0.02, 0.03]
     skip_rate: [0.15, 0.55]
     vtr: [0.25, 0.70]
-  robustness_replications: {n_sims: 200, n_viewers: 20000}   # for CI coverage (M3)
+  robustness_replications: {n_sims: 200, n_viewers: 100000, seed: 20260200}   # CI coverage (M3); seeds seed..seed+n_sims-1
 
 # ---------------- Phase 2 (future): advertiser experiment (§7.2) ----------------
 # advertisers:

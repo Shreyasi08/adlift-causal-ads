@@ -2,7 +2,7 @@
 alpha: 0.05
 power: 0.80
 two_sided: true
-bootstrap: {n_resamples: 2000, seed: 20260102}
+bootstrap: {n_resamples: 500, seed: 20260102}   # 500 resamples x 1.65M rows/arm ~ 30 s
 
 srm_alpha: 0.001                      # SRM chi-square threshold (strict: SRM invalidates the test)
 
@@ -24,6 +24,14 @@ design:                               # M2 power analysis -> sim_config viewers.
   round_up_to: 100000
   mde_curve_n_total: [250000, 8000000]
   max_duration_weeks: 8
+
+viewer_ab:                            # M3 analysis choices (pre-registered)
+  primary_estimator: cuped_pre_converted   # CUPED is the pre-registered primary estimator
+  cuped_covariate_primary: pre_converted
+  cuped_covariate_organic: pre_watch_minutes
+  regression_covariates: [pre_converted, pre_ad_clicks, pre_impressions, pre_watch_minutes]
+  shapiro_n: 5000
+  srm_demo_n_viewers: 500000          # size of the inject_srm=true demonstration run
 
 holdout:                              # pre-registered post-launch long-term holdout
   share: 0.05                         # ~5% of viewers stay on human creatives
