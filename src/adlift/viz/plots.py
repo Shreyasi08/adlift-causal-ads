@@ -168,3 +168,310 @@ def coverage_plot(summary: pd.DataFrame, band: tuple[float, float] = (0.93, 0.97
     )
     fig.tight_layout()
     return fig
+
+
+# --------------------------------------------------------------------------- M4
+def _ref_lines(ax, break_even: float, min_practical: float) -> None:
+    ax.axhline(0, color=REFERENCE, lw=1)
+    ax.axhline(
+        break_even * 100, color=REFERENCE, lw=1, ls="--", label=f"break-even ({break_even:+.2%})"
+    )
+    ax.axhline(
+        min_practical * 100,
+        color=REFERENCE,
+        lw=1,
+        ls=":",
+        label=f"min. practical lift ({min_practical:+.0%})",
+    )
+
+
+def weekly_decay_plot(
+    weekly: list[dict[str, Any]],
+    fit: dict[str, Any],
+    band: dict[str, np.ndarray],
+    truth_weekly: list[float] | None,
+    truth_ss: float | None,
+    break_even: float,
+    min_practical: float,
+    title: str,
+) -> Figure:
+    """Weekly lift (95% CI), fitted decay curve with bootstrap band, true effects overlaid."""
+    from adlift.analysis.novelty import decay_curve
+
+    apply_style()
+    fig, ax = plt.subplots(figsize=(8.5, 4.6))
+    grid = band["weeks"]
+    n_obs = len(weekly)
+    obs = grid <= n_obs
+    ax.fill_between(
+        grid,
+        band["low"] * 100,
+        band["high"] * 100,
+        color=SERIES[0],
+        alpha=0.12,
+        lw=0,
+        label="fit: 95% bootstrap band",
+    )
+    curve = decay_curve(grid, fit["tau_inf"], fit["tau_0"], fit["lambda"]) * 100
+    ax.plot(grid[obs], curve[obs], color=SERIES[0], lw=2, label="fitted decay curve")
+    ax.plot(
+        grid[~obs | (grid == n_obs)],
+        curve[~obs | (grid == n_obs)],
+        color=SERIES[0],
+        lw=2,
+        ls="--",
+        label="extrapolation",
+    )
+    w = np.array([r["week"] for r in weekly])
+    est = np.array([r["rel_effect"] for r in weekly]) * 100
+    lo = np.array([r["rel_ci_low"] for r in weekly]) * 100
+    hi = np.array([r["rel_ci_high"] for r in weekly]) * 100
+    ax.errorbar(
+        w,
+        est,
+        yerr=[est - lo, hi - est],
+        fmt="o",
+        color=SERIES[0],
+        ms=7,
+        mec="white",
+        mew=1.5,
+        elinewidth=2,
+        capsize=0,
+        label="weekly estimate (95% CI)",
+        zorder=3,
+    )
+    if truth_weekly is not None:
+        ax.plot(
+            w,
+            np.array(truth_weekly) * 100,
+            "D",
+            color=SERIES[1],
+            ms=6,
+            mec="white",
+            mew=1,
+            label="true weekly effect (simulation)",
+            zorder=4,
+        )
+    if truth_ss is not None:
+        ax.axhline(
+            truth_ss * 100,
+            color=SERIES[1],
+            lw=1.5,
+            ls="-.",
+            label=f"true steady state ({truth_ss:+.2%})",
+        )
+    _ref_lines(ax, break_even, min_practical)
+    ax.set_xlim(0.6, grid.max() + 0.2)
+    ax.set_xticks(np.arange(1, int(grid.max()) + 1))
+    ax.set_xlabel("Week of test (weeks 5+ are extrapolated)")
+    ax.set_ylabel("Relative lift in weekly conversion (%)")
+    ax.set_title(title)
+    ax.legend(loc="upper center", bbox_to_anchor=(0.5, -0.16), ncol=3, fontsize=8)
+    fig.tight_layout()
+    return fig
+
+
+def tau_inf_histogram(
+    boot_tau_inf: np.ndarray,
+    break_even: float,
+    min_practical: float,
+    truth: float | None,
+    probs: dict[str, float],
+) -> Figure:
+    """Bootstrap distribution of the steady-state lift with decision thresholds."""
+    apply_style()
+    x = np.asarray(boot_tau_inf) * 100
+    lo, hi = np.percentile(x, [1, 99])
+    shown = x[(x >= lo) & (x <= hi)]
+    fig, ax = plt.subplots(figsize=(8, 3.8))
+    ax.hist(shown, bins=80, color=SERIES[0], edgecolor="white", linewidth=0.3)
+    ax.axvline(0, color=REFERENCE, lw=1)
+    ax.axvline(
+        break_even * 100,
+        color=REFERENCE,
+        lw=1.2,
+        ls="--",
+        label=f"break-even {break_even:+.2%}: P(above) = {probs['break_even']:.1%}",
+    )
+    ax.axvline(
+        min_practical * 100,
+        color=REFERENCE,
+        lw=1.2,
+        ls=":",
+        label=f"min. practical {min_practical:+.0%}: P(above) = {probs['min_practical']:.1%}",
+    )
+    if truth is not None:
+        ax.axvline(truth * 100, color=SERIES[1], lw=1.5, ls="-.", label=f"truth {truth:+.2%}")
+    ax.set_xlabel(f"Bootstrap steady-state lift τ∞ (%), central 98% of {len(x):,} replicates shown")
+    ax.set_ylabel("Replicates")
+    ax.set_title(
+        f"τ∞ is weakly identified: wide, skewed bootstrap distribution "
+        f"(P > break-even = {probs['break_even']:.0%})"
+    )
+    ax.legend(loc="upper right", fontsize=8)
+    fig.tight_layout()
+    return fig
+
+
+def segment_decay_plot(
+    segments: dict[str, dict[str, Any]],
+    truths: dict[str, dict[str, Any]] | None,
+    break_even: float,
+    min_practical: float,
+) -> Figure:
+    """Per-segment weekly lifts with free and shared-lambda decay fits."""
+    from adlift.analysis.novelty import decay_curve
+
+    apply_style()
+    names = list(segments)
+    fig, axes = plt.subplots(1, len(names), figsize=(5.2 * len(names), 4.2), sharey=True)
+    axes = np.atleast_1d(axes)
+    grid = np.linspace(1, 8, 141)
+    for ax, name in zip(axes, names, strict=True):
+        s = segments[name]
+        w = np.array([r["week"] for r in s["weekly"]])
+        est = np.array([r["rel_effect"] for r in s["weekly"]]) * 100
+        lo = np.array([r["rel_ci_low"] for r in s["weekly"]]) * 100
+        hi = np.array([r["rel_ci_high"] for r in s["weekly"]]) * 100
+        ax.errorbar(
+            w,
+            est,
+            yerr=[est - lo, hi - est],
+            fmt="o",
+            color=SERIES[0],
+            ms=7,
+            mec="white",
+            mew=1.5,
+            elinewidth=2,
+            capsize=0,
+            label="weekly estimate (95% CI)",
+            zorder=3,
+        )
+        f = s["fit"]
+        ax.plot(
+            grid,
+            decay_curve(grid, f["tau_inf"], f["tau_0"], f["lambda"]) * 100,
+            color=SERIES[0],
+            lw=1.5,
+            alpha=0.6,
+            label="free 3-parameter fit",
+        )
+        fx = s["fixed_lambda_fit"]
+        ax.plot(
+            grid,
+            decay_curve(grid, fx["tau_inf"], fx["tau_0"], fx["lambda"]) * 100,
+            color=SERIES[2],
+            lw=2,
+            ls="--",
+            label=f"shared-λ fit (λ = {fx['lambda']:.2f})",
+        )
+        if truths and name in truths:
+            tw = truths[name]
+            ax.plot(
+                w,
+                np.array(tw["weekly"]) * 100,
+                "D",
+                color=SERIES[1],
+                ms=6,
+                mec="white",
+                label="true weekly effect",
+                zorder=4,
+            )
+            ax.axhline(
+                tw["steady_state"] * 100,
+                color=SERIES[1],
+                lw=1.5,
+                ls="-.",
+                label="true steady state",
+            )
+        _ref_lines(ax, break_even, min_practical)
+        ci = fx["tau_inf_ci"]
+        ax.set_title(
+            f"{name.upper() if name == 'ctv' else name.capitalize()}: shared-λ τ∞ = "
+            f"{fx['tau_inf']:+.1%} [{ci['ci_low']:+.1%}, {ci['ci_high']:+.1%}]"
+        )
+        ax.set_xlabel("Week")
+        lim = max(15, np.nanmax(np.abs(np.r_[lo, hi])) + 2)
+        ax.set_ylim(-lim, lim)
+    axes[0].set_ylabel("Relative lift in weekly conversion (%)")
+    handles, labels = axes[0].get_legend_handles_labels()
+    fig.legend(handles, labels, loc="lower center", ncol=4, fontsize=8, bbox_to_anchor=(0.5, -0.06))
+    parts = [
+        f"{n.upper() if n == 'ctv' else n} {segments[n]['fixed_lambda_fit']['tau_inf']:+.1%} "
+        f"(P > break-even {segments[n]['fixed_lambda_fit']['p_tau_inf_gt']['break_even']:.0%})"
+        for n in names
+    ]
+    fig.suptitle(
+        "Shared-λ steady-state lift: " + "; ".join(parts),
+        x=0.01,
+        ha="left",
+    )
+    fig.tight_layout(rect=(0, 0.06, 1, 1))
+    return fig
+
+
+def exposure_plot(exposure: dict[str, Any]) -> Figure:
+    """Lift by exposure bucket: post-treatment cumulative exposure (descriptive) and
+    pre-treatment ad frequency (valid subgroups)."""
+    apply_style()
+    fig, (a, b) = plt.subplots(1, 2, figsize=(11, 4), sharey=True)
+    post = pd.DataFrame(exposure["post_treatment_cumulative_exposure"])
+    for i, (wk, g) in enumerate(post.groupby("week")):
+        x = g["bucket"].to_numpy() + (i - 1) * 0.08
+        a.errorbar(
+            x,
+            g["rel_effect"] * 100,
+            yerr=[
+                (g["rel_effect"] - g["rel_ci_low"]) * 100,
+                (g["rel_ci_high"] - g["rel_effect"]) * 100,
+            ],
+            fmt="o-",
+            color=SERIES[i],
+            ms=6,
+            mec="white",
+            lw=1.5,
+            elinewidth=1.5,
+            label=f"week {wk}",
+        )
+    a.axhline(0, color=REFERENCE, lw=1)
+    a.set_xticks(
+        sorted(post["bucket"].unique()), [f"Q{k}" for k in sorted(post["bucket"].unique())]
+    )
+    a.set_xlabel("Quartile of cumulative impressions before the week (post-treatment)")
+    a.set_ylabel("Relative lift in weekly conversion (%)")
+    a.set_title("Descriptive only: exposure is post-treatment")
+    a.legend(loc="upper center", bbox_to_anchor=(0.5, -0.2), ncol=3, fontsize=8)
+
+    pre = pd.DataFrame(exposure["pre_treatment_ad_frequency"])
+    for i, (wk, g) in enumerate(pre.groupby("week")):
+        x = g["bucket"].to_numpy() + (i - 0.5) * 0.1
+        b.errorbar(
+            x,
+            g["rel_effect"] * 100,
+            yerr=[
+                (g["rel_effect"] - g["rel_ci_low"]) * 100,
+                (g["rel_ci_high"] - g["rel_effect"]) * 100,
+            ],
+            fmt="o-",
+            color=SERIES[i],
+            ms=6,
+            mec="white",
+            lw=1.5,
+            elinewidth=1.5,
+            label=f"week {wk}",
+        )
+    b.axhline(0, color=REFERENCE, lw=1)
+    b.set_xticks(sorted(pre["bucket"].unique()), [f"Q{k}" for k in sorted(pre["bucket"].unique())])
+    b.set_xlabel("Quartile of expected weekly ad impressions (pre-treatment)")
+    b.set_title("Valid subgroups, but too noisy to resolve fatigue")
+    b.legend(loc="upper center", bbox_to_anchor=(0.5, -0.2), ncol=2, fontsize=8)
+    both = pd.concat([post, pre])
+    half = 50 * (both["rel_ci_high"] - both["rel_ci_low"])
+    fig.suptitle(
+        f"Fatigue by exposure: per-bucket weekly 95% CIs are ±{half.min():.0f}–"
+        f"{half.max():.0f} pp, too wide to resolve fatigue",
+        x=0.01,
+        ha="left",
+    )
+    fig.tight_layout()
+    return fig

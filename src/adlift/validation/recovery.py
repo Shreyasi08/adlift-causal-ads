@@ -182,3 +182,83 @@ def coverage_study(
             }
         )
     return pd.DataFrame(summary), reps
+
+
+# --------------------------------------------------------------------------- M4
+def load_true_decay(segment_column: str, segments: list[str]) -> dict[str, Any]:
+    """True weekly relative lifts and steady state, overall and for the given segments."""
+    ate = pd.read_parquet(GROUND_TRUTH_DIR / "ate_by_week.parquet").set_index("horizon")
+    seg = pd.read_parquet(GROUND_TRUTH_DIR / "ate_by_segment.parquet")
+    weeks = sorted(h for h in ate.index if h.startswith("week_"))
+
+    def _pack(df: pd.DataFrame) -> dict[str, Any]:
+        return {
+            "weekly": [float(df.loc[w, "lift_rel"]) for w in weeks],
+            "steady_state": float(df.loc["steady_state", "lift_rel"]),
+            "total_4wk": float(df.loc["total_4wk", "lift_rel"]),
+        }
+
+    out = {"overall": _pack(ate), "segments": {}}
+    for level in segments:
+        s = seg[(seg["segment"] == segment_column) & (seg["value"] == level)].set_index("horizon")
+        out["segments"][level] = _pack(s)
+    return out
+
+
+def novelty_truth_check(res: dict[str, Any], truth: dict[str, Any]) -> dict[str, Any]:
+    """Compare M4 estimates with the true steady state and weekly effects."""
+    ss = truth["overall"]["steady_state"]
+    rows = [
+        {
+            **r,
+            "truth_steady_state": ss,
+            "covers_truth": _covers(r["ci_low"], r["ci_high"], ss),
+            "error_vs_steady_state_pp": (r["value"] - ss) * 100,
+        }
+        for r in res["comparison"]
+    ]
+    rows.append(
+        {
+            "estimate": "truth: steady-state lift",
+            "value": ss,
+            "ci_low": None,
+            "ci_high": None,
+            "truth_steady_state": ss,
+            "covers_truth": None,
+            "error_vs_steady_state_pp": 0.0,
+        }
+    )
+    naive = res["naive_4wk"]["rel_effect"]
+    weekly = [
+        {
+            "week": w["week"],
+            "estimate": w["rel_effect"],
+            "truth": tv,
+            "covered": _covers(w["rel_ci_low"], w["rel_ci_high"], tv),
+        }
+        for w, tv in zip(res["overall"]["weekly"], truth["overall"]["weekly"], strict=True)
+    ]
+    segs = {}
+    for level, s in res["segments"].items():
+        tss = truth["segments"][level]["steady_state"]
+        segs[level] = {
+            "truth_steady_state": tss,
+            "free_fit_tau_inf": s["fit"]["tau_inf"],
+            "free_fit_ci_covers": _covers(
+                s["bootstrap"]["tau_inf"]["ci_low"], s["bootstrap"]["tau_inf"]["ci_high"], tss
+            ),
+            "fixed_lambda_tau_inf": s["fixed_lambda_fit"]["tau_inf"],
+            "fixed_lambda_ci_covers": _covers(
+                s["fixed_lambda_fit"]["tau_inf_ci"]["ci_low"],
+                s["fixed_lambda_fit"]["tau_inf_ci"]["ci_high"],
+                tss,
+            ),
+        }
+    return {
+        "comparison": rows,
+        "weekly": weekly,
+        "segments": segs,
+        "naive_overstatement_vs_truth_pp": (naive - ss) * 100,
+        "naive_overstatement_vs_truth_rel": naive / ss - 1,
+        "true_4wk_overstatement_vs_truth_pp": (truth["overall"]["total_4wk"] - ss) * 100,
+    }

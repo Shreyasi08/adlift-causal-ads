@@ -33,6 +33,15 @@ viewer_ab:                            # M3 analysis choices (pre-registered)
   shapiro_n: 5000
   srm_demo_n_viewers: 500000          # size of the inject_srm=true demonstration run
 
+novelty:                              # M4 decay model + viewer-level Poisson bootstrap
+  n_boot: 2000
+  seed: 20260105
+  lambda_bounds: [0.05, 5.0]          # keeps the weakly identified fit finite; hits are flagged
+  n_exposure_buckets: 4
+  segment_column: device
+  segments: [mobile, ctv]
+  extrapolate_weeks: 8                # plot horizon for the fitted curve
+
 holdout:                              # pre-registered post-launch long-term holdout
   share: 0.05                         # ~5% of viewers stay on human creatives
   duration_weeks: 8                   # minimum; run longer if decay has not flattened
