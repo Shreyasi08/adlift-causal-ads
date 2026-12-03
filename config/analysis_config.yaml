@@ -58,12 +58,31 @@ economics:                            # illustrative
 
 decision_rule: lower_bound_95ci_incremental_profit_gt_0_and_guardrails_pass
 
-uplift:
+uplift:                               # M5 heterogeneous effects + targeting
+  seed: 20260106
   learners: [s, t, x, causal_forest]
-  test_size: 0.3
-  cv_folds: 5
-  top_k: [0.1, 0.2, 0.3]
-  criteo: {sample_fraction: 0.10, seed: 20260103}
+  outcome: converted                  # estimand: CATE on P(>=1 conversion in 4 weeks), absolute
+  train_n: 1000000                    # stratified (treatment x device) training subsample
+  test_n: 1000000                     # disjoint held-out viewers for all evaluation
+  stratify_by: [treatment, device]
+  categorical_features: [device, age_bucket, country, content_affinity]
+  numeric_features: [pre_watch_minutes, pre_impressions, pre_ad_clicks, pre_converted,
+                     ad_frequency, is_heavy_viewer, is_new_viewer]
+  lgbm: {n_estimators: 300, learning_rate: 0.05, num_leaves: 15, min_child_samples: 2000,
+         subsample: 0.8, subsample_freq: 1, colsample_bytree: 0.8, verbose: -1}
+  causal_forest: {n_estimators: 200, min_samples_leaf: 500, max_samples: 0.2, cv: 2}
+  top_k: [0.1, 0.2, 0.3, 0.5]
+  n_curve_points: 100
+  qini_n_boot: 200                    # paired Poisson bootstrap of Qini coefficients (test noise)
+  segment_tables: [[device, age_bucket], [is_new_viewer]]
+  shap_n: 20000
+  rule_exclude: {device: [ctv]}       # simple rule: treat everyone except these segments
+  impressions_per_week_column: ad_frequency   # pre-treatment expected impressions -> AI cost
+  criteo:
+    sample_fraction: 0.10             # stratified training sample (~1.4M rows)
+    test_fraction: 0.10               # disjoint stratified held-out sample for Qini/AUUC
+    seed: 20260103
+    outcome: visit                    # conversion (~0.3%) is too rare to rank on; reported secondarily
 
 # ---- Phase 2/3 (future) ----
 # advertiser: {primary_metric: weekly_spend, churn_window_weeks: 2}

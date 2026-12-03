@@ -311,3 +311,80 @@ def novelty_truth_check(res: dict[str, Any], truth: dict[str, Any]) -> dict[str,
         "naive_overstatement_vs_truth_rel": naive / ss - 1,
         "true_4wk_overstatement_vs_truth_pp": (to["total_4wk"] - ss) * 100,
     }
+
+
+# --------------------------------------------------------------------------- M5a
+def load_true_cate(viewer_ids: np.ndarray, column: str = "true_tau_total") -> np.ndarray:
+    """True per-viewer CATE (default: on P(converted within the test window)), aligned to ids."""
+    gt = pd.read_parquet(
+        GROUND_TRUTH_DIR / "viewer_true_tau.parquet", columns=["viewer_id", column]
+    )
+    return gt.set_index("viewer_id").loc[np.asarray(viewer_ids), column].to_numpy(float)
+
+
+def uplift_truth_check(res: dict[str, Any], tau_true: np.ndarray, n_points: int) -> dict[str, Any]:
+    """Score M5a CATE models, segment tables and policies against the true per-viewer CATE."""
+    from adlift.uplift.evaluation import binned_effects, tau_metrics, uplift_curve
+    from adlift.uplift.policy import profit_curve, threshold_policy, true_policy_profit
+
+    y, t, test = res["_y"], res["_t"], res["_test"]
+    pol = res["policy"]
+    value, cost = pol["value_per_incremental_converter"], res["_cost"]
+    oracle_curve = uplift_curve(y, t, tau_true, n_points)
+    out: dict[str, Any] = {
+        "true_ate_test": float(tau_true.mean()),
+        "oracle_qini_coefficient": oracle_curve["qini_coefficient"],
+        "oracle_curve": {k: oracle_curve[k].tolist() for k in ("fraction", "uplift", "qini")},
+        "models": {},
+    }
+    for name, tau in res["_tau_hats"].items():
+        out["models"][name] = {
+            **tau_metrics(tau, tau_true),
+            "qini_share_of_oracle": res["models"][name]["qini_coefficient"]
+            / oracle_curve["qini_coefficient"],
+            "binned_true": [b["mean_true"] for b in binned_effects(y, t, tau, 10, tau_true)],
+        }
+    segs = {}
+    for name, rows in res["segments"].items():
+        cols = name.split(" x ")
+        key = test[cols].astype(str).agg(" | ".join, axis=1).to_numpy()
+        segs[name] = [
+            {
+                "segment": r["segment"],
+                "true": float(tau_true[key == r["segment"]].mean()),
+                "observed_ci_covers_truth": bool(
+                    r["observed_ci_low"]
+                    <= tau_true[key == r["segment"]].mean()
+                    <= r["observed_ci_high"]
+                ),
+            }
+            for r in rows
+        ]
+    out["segments"] = segs
+    oracle_pi = threshold_policy(tau_true, value, cost)
+    rows = [
+        {
+            "policy": r["policy"],
+            "true_profit_per_viewer": true_policy_profit(pi, tau_true, value, cost),
+        }
+        for r, pi in zip(pol["rows"], res["_policies"].values(), strict=True)
+    ]
+    rows.append(
+        {
+            "policy": "oracle: treat if true tau x value > cost",
+            "true_profit_per_viewer": true_policy_profit(oracle_pi, tau_true, value, cost),
+            "share_targeted": float(oracle_pi.mean()),
+        }
+    )
+    out["policy_rows"] = rows
+    fr = np.linspace(0, 1, n_points + 1)
+    best = res["best_model"]
+    out["profit_curves_true"] = {
+        name: profit_curve(tau, value, cost, fr, tau_true=tau_true)["true_profit"].tolist()
+        for name, tau in res["_tau_hats"].items()
+    }
+    out["profit_curves_true"]["oracle"] = profit_curve(
+        tau_true, value, cost, fr, tau_true=tau_true
+    )["true_profit"].tolist()
+    out["best_model"] = best
+    return out
