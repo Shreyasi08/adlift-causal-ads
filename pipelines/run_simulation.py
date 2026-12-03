@@ -2,6 +2,9 @@
 
 from __future__ import annotations
 
+import argparse
+import resource
+import sys
 import time
 
 import pandas as pd
@@ -25,8 +28,17 @@ BALANCE_COVARIATES = [
 
 
 def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--n-viewers", type=int, default=None, help="override viewers.n_viewers")
+    parser.add_argument("--inject-srm", action="store_true", help="override viewers.inject_srm")
+    args = parser.parse_args()
+
     pd.set_option("display.width", 160)
     cfg = load_config("sim_config")
+    if args.n_viewers is not None:
+        cfg["viewers"]["n_viewers"] = args.n_viewers
+    if args.inject_srm:
+        cfg["viewers"]["inject_srm"] = True
     t0 = time.perf_counter()
     sim = simulate_viewer_experiment(cfg)
     elapsed_sim = time.perf_counter() - t0
@@ -75,7 +87,12 @@ def main() -> None:
     )
     print(piv[["week_1", "week_4", "steady_state", "total_4wk"]].round(4).to_string())
 
-    print(f"\nSimulation {elapsed_sim:.1f}s, total incl. writes {elapsed:.1f}s")
+    peak = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss
+    peak_gb = peak / 1e9 if sys.platform == "darwin" else peak / 1e6  # bytes on macOS, KB on Linux
+    print(
+        f"\nSimulation {elapsed_sim:.1f}s, total incl. writes {elapsed:.1f}s, "
+        f"peak memory {peak_gb:.2f} GB"
+    )
 
 
 if __name__ == "__main__":

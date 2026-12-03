@@ -133,3 +133,27 @@ def test_simulated_outcomes_match_truth(sim) -> None:
             x = (wk.loc[wk.treatment == arm, "conversions"] > 0).to_numpy(float)
             # Truth is the population mean; arms are random halves, so compare within 4 SE.
             assert abs(x.mean() - truth.loc[f"week_{week}", col]) < 4 * x.std() / np.sqrt(len(x))
+
+
+def test_baseline_rates_within_sanity_ranges(sim) -> None:
+    ctrl = sim.viewers[sim.viewers.treatment == 0]
+    observed = {
+        "ctr": ctrl.clicks.sum() / ctrl.impressions.sum(),
+        "conversion_rate_4wk": ctrl.converted.mean(),
+        "skip_rate": ctrl.skips.sum() / ctrl.impressions.sum(),
+        "vtr": ctrl.completed_views.sum() / ctrl.impressions.sum(),
+    }
+    for metric, (lo, hi) in load_config("sim_config")["viewers"]["sanity_ranges"].items():
+        assert lo <= observed[metric] <= hi, (metric, observed[metric])
+
+
+def test_fatigue_only_erodes_novelty(sim) -> None:
+    """Every viewer's week-4 logit effect lies between its steady state and its week-1 effect."""
+    pv = sim.truth.per_viewer
+    lo = np.minimum(pv.true_tau_logit_inf, pv.true_tau_logit_week1)
+    hi = np.maximum(pv.true_tau_logit_inf, pv.true_tau_logit_week1)
+    assert ((pv.true_tau_logit_week4 >= lo - 1e-15) & (pv.true_tau_logit_week4 <= hi + 1e-15)).all()
+    # Steady state depends only on h(x), not on exposure: heavy and light viewers with the
+    # same h share the same steady-state logit effect.
+    ratio = pv.true_tau_logit_inf[pv.true_h != 0] / pv.true_h[pv.true_h != 0]
+    assert np.allclose(ratio, ratio.iloc[0])

@@ -3,7 +3,7 @@ seed: 20260101
 
 # ---------------- Phase 1: viewer-level experiment (PRD §7.1) ----------------
 viewers:
-  n_viewers: 500000
+  n_viewers: 500000           # set from the M2 power analysis (see reports/experiment_design.md)
   n_weeks: 4
   pre_period_weeks: 4
   assignment: {treatment_share: 0.5, method: hash}
@@ -23,10 +23,10 @@ viewers:
     click_propensity_sigma: 0.5               # sd of viewer random effect on click logit
     conversion_propensity_sigma: 0.5          # sd (log scale) of viewer conversion propensity
   baseline:                    # control-arm rates before viewer random effects
-    ctr_by_device: {mobile: 0.020, desktop: 0.015, ctv: 0.008}
+    ctr_by_device: {mobile: 0.009, desktop: 0.007, ctv: 0.004}
     skip_rate_by_device: {mobile: 0.45, desktop: 0.40, ctv: 0.25}
     vtr_by_device: {mobile: 0.35, desktop: 0.40, ctv: 0.60}
-    conversion_given_click: 0.15
+    conversion_given_click: 0.08
     direct_conversion_share: 0.10             # view-through conversions as share of click-driven
     negative_feedback_per_1k: 0.8
     organic_minutes_weekly_noise_sigma: 0.5   # week-to-week lognormal noise around viewer's watch rate
@@ -47,8 +47,8 @@ viewers:
     negative_feedback_rel: 0.03               # +3% relative hide/report rate on AI creatives
     organic_minutes_rel: 0.0                  # no true effect on organic watch time
   sanity_ranges:               # checks in M1 acceptance (control arm, 4-week totals)
-    ctr: [0.005, 0.03]
-    conversion_rate_4wk: [0.03, 0.20]
+    ctr: [0.008, 0.010]
+    conversion_rate_4wk: [0.02, 0.03]
     skip_rate: [0.15, 0.55]
     vtr: [0.25, 0.70]
   robustness_replications: {n_sims: 200, n_viewers: 20000}   # for CI coverage (M3)

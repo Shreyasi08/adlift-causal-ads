@@ -8,7 +8,7 @@ Seed: `seed: 20260101`. Independent RNG streams for population, SRM bug, and out
 
 | Parameter | Value | Rationale |
 |---|---|---|
-| `n_viewers` | 500,000 | Large enough for a realistic ads test, small enough to run in seconds on a laptop. |
+| `n_viewers` | set by the M2 power analysis | The CUPED-adjusted sample size needed to detect the +2% minimum practical lift, plus a small buffer. The derivation is in `reports/experiment_design.md`. It can be overridden with `python pipelines/run_simulation.py --n-viewers N`; tests use 20k–200k. |
 | `n_weeks` | 4 | PRD: long enough to observe novelty decay. |
 | `pre_period_weeks` | 4 | Provides CUPED covariates over a window equal to the test length. |
 | `assignment.treatment_share` | 0.5 | Standard 50/50 split maximises power for a fixed N. |
@@ -53,10 +53,10 @@ Because Poisson thinning keeps clicks Poisson(mᵢpᵢ), the weekly conversion p
 
 | Parameter | Value | Rationale |
 |---|---|---|
-| `ctr_by_device` | mobile 2.0%, desktop 1.5%, CTV 0.8% | CTV ads are rarely clickable from the couch. Mobile has the highest click-through. |
+| `ctr_by_device` | mobile 0.9%, desktop 0.7%, CTV 0.4% | These are typical video-ad CTRs. After the viewer random effect they give an overall control CTR of ~0.9%. CTV ads are rarely clickable from the couch, and mobile has the highest click-through. |
 | `skip_rate_by_device` | mobile 45%, desktop 40%, CTV 25% | Skippable in-stream ads are skipped often on mobile. Skipping on a TV remote takes more effort. |
 | `vtr_by_device` | mobile 35%, desktop 40%, CTV 60% | Lean-back TV viewing completes more ads. Skip, complete and "neither" (abandon) are drawn as a multinomial. |
-| `conversion_given_click` | 15% | "Conversion" is a broad advertiser action (visit, sign-up, install). This baseline gives a ~9.5% four-week control conversion rate, at which a 500k-viewer test can plausibly detect a few-percent relative lift. At the original 8% (with 3 ads/week) the 4-week rate was ~2.5% and the test would be hopelessly underpowered. |
+| `conversion_given_click` | 8% | "Conversion" is a broad advertiser action (visit, sign-up, install). Together with ~8 impressions/week and ~0.9% CTR, this gives a **~2.5% four-week control conversion rate** (~0.64%/week). That is realistic for video ads, and it is the reason the test needs millions of viewers (see the M2 power analysis). |
 | `direct_conversion_share` | 0.10 | View-through conversions ≈ 10% of click-driven ones. They provide the PRD's "small direct effect" channel. |
 | `negative_feedback_per_1k` | 0.8 | Hide/report events are rare. |
 | `organic_minutes_weekly_noise_sigma` | 0.5 | Week-to-week variation around each viewer's watch rate. |
@@ -73,7 +73,7 @@ AutoCreative adds **τᵢₜ** to the click logit and multiplies the direct-conv
 | `target_rel_lift_week1` | +6.0% | PRD: population relative lift in weekly conversion rate in week 1. The scale s₀ is solved numerically (Brent's method) so this target is hit exactly. |
 | `target_rel_lift_steady_state` | +2.5% | PRD: long-run lift once novelty has worn off. The scale s_∞ is solved the same way. |
 | `novelty_lambda` (λ) | 0.7 | About half the novelty premium is gone after one week. Weeks 2–4 then land at roughly +3.8%, +3.0% and +2.7%. |
-| `fatigue.rate` (r) | 0.03 | **Frequency fatigue.** The novelty premium decays faster the more (expected) exposures a viewer has accumulated: exp(−λ·r·mult·mᵢ·(t−1)) is a decay in cumulative exposures mᵢ(t−1). Fatigue erodes the premium but not the steady-state lift, on the assumption that AutoCreative keeps generating fresh variants. |
+| `fatigue.rate` (r) | 0.03 | **Frequency fatigue.** The novelty premium decays faster the more (expected) exposures a viewer has accumulated: exp(−λ·r·mult·mᵢ·(t−1)) is a decay in cumulative exposures mᵢ(t−1). Fatigue erodes the premium but not the steady-state lift; see §6 for this explicit assumption. |
 | `fatigue.heavy_viewer_multiplier` | 2.0 | Heavy viewers fatigue twice as fast per exposure. |
 | `heterogeneity.device` | mobile 1.3, desktop 0.5, CTV 0.2 | AI creatives are tuned for short vertical/mobile formats and translate poorly to the big screen. |
 | `heterogeneity.age` | 18–34 1.4, 35–44 1.0, 45–54 0.8, 55+ 0.7 | Younger audiences respond more to fast-paced, trend-style AI creative. |
@@ -95,9 +95,19 @@ The heterogeneity weights multiply (device × age × new × affinity). The two o
 
 ## 5. Sanity ranges (M1 acceptance, control arm)
 
-CTR 0.5–3%, 4-week conversion 3–20%, skip rate 15–55%, VTR 25–70%. `make sim` prints PASS/FAIL for each.
+CTR 0.8–1.0%, 4-week conversion 2–3%, skip rate 15–55%, VTR 25–70%. `make sim` prints PASS/FAIL for each.
 
-## 6. Known simplifications
+## 6. Explicit modelling assumption: fatigue erodes only the novelty component
+
+The effect has two parts: a **novelty premium** (s₀ − s_∞)·exp(−λᵢ(t − 1)) and a **steady-state** part s_∞. Frequency fatigue (λᵢ rising with expected cumulative exposures) acts **only on the novelty premium**. Heavy and frequent viewers lose the "new creative" boost faster, but every viewer converges to the same steady-state lift h(x)·s_∞.
+
+Why this is the assumption:
+- AutoCreative's value proposition is that it keeps generating fresh variants. Creative-level wear-out is therefore offset by rotation, while the novelty of the *AI style itself* wears off.
+- It gives a well-defined steady-state estimand (`true_tau_inf`), which M4 estimates and M10's revenue forecast uses.
+
+The alternative would be fatigue that also drives the steady state toward zero or below, e.g. without creative refresh. That would make the long-run lift depend on exposure history, and steady-state lift would then be an optimistic upper bound. M4 discusses this caveat. It is a one-line change in `ground_truth.tau_logit` if it ever needs testing.
+
+## 7. Known simplifications
 
 - Country, tenure and seasonality have no effect on outcomes in Phase 1.
 - Fatigue uses *expected* cumulative exposures (mᵢ·(t−1)) so that τ(x, t) is a deterministic function of covariates. Realised exposures still vary, and they correlate with the expected values for the M4 exposure-bucket analysis.
